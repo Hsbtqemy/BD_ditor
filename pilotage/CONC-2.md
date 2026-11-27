@@ -7,8 +7,9 @@ statut: interrompu
 
 **Arrêté sur** — 2026-11-26, `3fa3c56` : l'épreuve profonde des moteurs (`/api/sante?profond=1`,
 que jouent le contrôle de déploiement et « Éprouver ») tourne dans un processus à part, qui
-rend torch en se terminant. Ni poussé ni déployé : la case « Ni « Éprouver » ni le contrôle
-de déploiement… » se coche sur la mesure de production qui suivra.
+rend torch en se terminant. Déployé et mesuré le 2026-11-27 (86 Mo après « Éprouver »).
+Restent : la limite mémoire du conteneur, que le pic mesuré (`VmHWM` 1,62 Go sur une
+après-midi d'annotation) place à 2 Go et non à 1,5, et l'isolation des passes elles-mêmes.
 
 Avant cela, 2026-11-25, `f2d7932` : **ROUVERT**, sur la condition que l'abandon avait
 écrite — un process d'API réellement tué, observé et daté. En production, le conteneur a été
@@ -50,9 +51,9 @@ seule à garantir le zéro-OOM, est restée dehors.
 - [x] **Les passes interactives ne font plus de va-et-vient entre les modèles torch** — attendu : la passe des bulles ne décharge plus l'OCR, ni l'OCR les bulles ; les deux partent ensemble après `BD_TTL_MODELES` sans passe (600 s par défaut), une passe en cours repousse l'échéance, spaCy reste chargé (`75adff9`, `tests/test_conc2_memoire_ml.py`)
 - [x] **Un déchargement rend la mémoire au système** — attendu : `malloc_trim(0)` après tout déchargement (`75adff9`), et `MALLOC_ARENA_MAX=2` dans l'étape `runtime` de l'image (`fd04b9f`)
 - [x] **L'Atelier ne lance qu'une passe automatique à la fois** — attendu : pendant une passe, un second clic sur une entrée du menu ⚙ Traitement dit « … : déjà en cours » et n'envoie aucune requête (`f2d7932`, `test_une_passe_automatique_a_la_fois`)
-- [ ] **En production, la mémoire redescend quand les passes s'arrêtent** — attendu : après le déploiement, sur une journée d'annotation où des passes tournent, `docker exec bd-app grep -E 'VmRSS|VmHWM' /proc/1/status` donne un `VmHWM` sous 1,5 Go, et un `VmRSS` sous 600 Mo quinze minutes après la dernière passe
+- [ ] **En production, la mémoire redescend quand les passes s'arrêtent** — attendu : après le déploiement, sur une journée d'annotation où des passes tournent, `docker exec bd-app grep -E 'VmRSS|VmHWM' /proc/1/status` donne un `VmHWM` sous 1,5 Go, et un `VmRSS` sous 600 Mo quinze minutes après la dernière passe. Mesuré le 2026-11-27, sur l'après-midi et la soirée d'annotation du 2026-11-26 (depuis 16:17 UTC, passes de bulles et d'OCR comprises) : `VmHWM` **1,62 Go**, au-dessus de l'attendu, mais loin des 2,4 Go du jour des OOM ; `VmRSS` 558 Mo plusieurs heures après la dernière passe, sous l'attendu mais bien au-dessus des ~240 Mo de torch et de l'application seuls (la fragmentation reste)
 - [ ] **Le conteneur a une limite mémoire** — attendu : `mem_limit` et `memswap_limit`, égaux, dans `deploy/docker-compose.yml` : 2 Go d'abord, 1,5 Go une fois la case précédente mesurée. Décision de Hugo : le VPS a 3,8 Go, partagés avec d'autres projets
-- [ ] **Ni « Éprouver » ni le contrôle de déploiement ne laissent torch dans l'application** — attendu : après un déploiement, sans passe ni autre geste, `docker exec bd-app grep VmRSS /proc/1/status` donne moins de 150 Mo et `/proc/1/maps` ne porte ni `torch` ni `cv2` ; de même après « Éprouver » dans l'Administration, 🩺 Moteurs. Les deux passent par `/api/sante?profond=1`, dont `sante._verifier_bulles` et `_verifier_ocr` importent ultralytics et easyocr DANS le processus, où ils restent jusqu'au redémarrage. Mesuré le 2026-11-26 : 78 Mo juste après un redémarrage à la main, 440 Mo après le déploiement de `cdd0710`, `/proc/1/maps` portant torch, torchvision et cv2, sans spaCy (`NLP-4`)
+- [x] **Ni « Éprouver » ni le contrôle de déploiement ne laissent torch dans l'application** (`3fa3c56`, chaque épreuve dans un processus à part ; mesuré en production le 2026-11-27, après un redémarrage : 76 Mo, puis 86 Mo après « Éprouver », et `/proc/1/maps` sans aucune de ces bibliothèques) — attendu : après un déploiement, sans passe ni autre geste, `docker exec bd-app grep VmRSS /proc/1/status` donne moins de 150 Mo et `/proc/1/maps` ne porte ni `torch` ni `cv2` ; de même après « Éprouver » dans l'Administration, 🩺 Moteurs. Les deux passent par `/api/sante?profond=1`, dont `sante._verifier_bulles` et `_verifier_ocr` importent ultralytics et easyocr DANS le processus, où ils restent jusqu'au redémarrage. Mesuré le 2026-11-26 : 78 Mo juste après un redémarrage à la main, 440 Mo après le déploiement de `cdd0710`, `/proc/1/maps` portant torch, torchvision et cv2, sans spaCy (`NLP-4`)
 
 ## Contexte
 
