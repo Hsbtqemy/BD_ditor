@@ -214,17 +214,22 @@ def emplois(conn, g, v: dict, c: dict) -> dict:
         "GROUP BY rq.qualificatif_cle", (g["id"],))}
     fusionner = {}
     if v["etat"] == grilles.ETAT_VIVANTE:
+        # Une lecture de la version pour toutes les entrées (PERF-1) : les variantes
+        # employées et les doubles, au lieu de requêtes par entrée et par paire.
+        employees_v = {}
+        for r in conn.execute("SELECT DISTINCT entree_cle, variante_cle FROM releve "
+                              "WHERE grille_id = ? AND version_id = ? "
+                              "AND variante_cle IS NOT NULL", (g["id"], v["id"])):
+            employees_v.setdefault(r[0], set()).add(r[1])
+        doubles = grille_import.Doubles(conn, g["id"], v["id"])
         for cle in c["entrees"]:
             if not entrees.get(cle):
                 continue
-            employees = {r[0] for r in conn.execute(
-                "SELECT DISTINCT variante_cle FROM releve WHERE grille_id = ? "
-                "AND version_id = ? AND entree_cle = ? AND variante_cle IS NOT NULL",
-                (g["id"], v["id"], cle))}
             sans = {**c, "entrees": {k: x for k, x in c["entrees"].items() if k != cle}}
             fusionner[cle] = grille_import.vers_sans_double(
                 conn, g["id"], v["id"], c, cle,
-                grille_import._vers_possibles(c, sans, cle, employees))
+                grille_import._vers_possibles(c, sans, cle, employees_v.get(cle, set())),
+                doubles)
     return {"entrees": entrees, "variantes": variantes, "cases": cases,
             "fusionner_dans": fusionner}
 

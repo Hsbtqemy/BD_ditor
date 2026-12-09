@@ -1260,14 +1260,56 @@ def _fusion_en_double(conn, grille_id: int, version_id: int, de: str, dans: str,
         "LIMIT 1", (dans, grille_id, version_id, de)).fetchone() is not None
 
 
+class Doubles:
+    """Ce que `_fusion_en_double` répondrait pour TOUTES les paires d'entrées d'une version,
+    lu en UNE requête (PERF-1). Paire par paire, le formulaire d'une grille ouverte faisait
+    une requête par entrée employée et par entrée où elle pourrait fusionner, chacune
+    relisant tous les relevés de la grille : 3 306 requêtes et 4,9 s par geste pour 58
+    entrées employées et 12 862 relevés, mesuré sur le poste le 2026-12-09. La règle reste
+    celle de `_fusion_en_double`, qui garde le refus d'une fusion ;
+    `tests/test_doubles_de_fusion.py` les accorde paire par paire.
+
+    - `seule` : les entrées qu'une même cible porte déjà deux fois ;
+    - `ensemble` : les paires (de, dans) qu'une même cible porte toutes deux ;
+    - `meme_valeur` : les paires (de, dans) qui portent la même variante sur une même cible
+      ENTIÈRE (aucun des deux relevés posé sur des mots)."""
+
+    def __init__(self, conn, grille_id: int, version_id: int):
+        par_cible, par_valeur = {}, {}
+        for r in conn.execute(
+                "SELECT entree_cle, COALESCE(region_id, 0), COALESCE(planche_id, 0), "
+                "variante_cle, EXISTS (SELECT 1 FROM releve_mot m WHERE m.releve_id = r.id) "
+                "FROM releve r WHERE grille_id = ? AND version_id = ?",
+                (grille_id, version_id)):
+            cle_, region, planche, variante, mots = r[0], r[1], r[2], r[3], r[4]
+            compte = par_cible.setdefault((region, planche), {})
+            compte[cle_] = compte.get(cle_, 0) + 1
+            if variante is not None and not mots:
+                par_valeur.setdefault((region, planche, variante), set()).add(cle_)
+        self.seule = {k for compte in par_cible.values() for k, n in compte.items() if n > 1}
+        self.ensemble = {(a, b) for compte in par_cible.values() if len(compte) > 1
+                         for a in compte for b in compte if a != b}
+        self.meme_valeur = {(a, b) for cles in par_valeur.values() if len(cles) > 1
+                            for a in cles for b in cles if a != b}
+
+    def en_double(self, de: str, dans: str, *, une: bool) -> bool:
+        """La réponse de `_fusion_en_double(conn, grille_id, version_id, de, dans, une=une)`."""
+        if une:
+            return de in self.seule or (de, dans) in self.ensemble
+        return (de, dans) in self.meme_valeur
+
+
 def vers_sans_double(conn, grille_id: int, version_id: int, c: dict, cle_: str,
-                     vers: list) -> list:
+                     vers: list, doubles: Doubles | None = None) -> list:
     """Parmi les entrées `vers` (`_vers_possibles`, une règle du contenu seul), celles où la
     fusion de `cle_` ne serait pas refusée sur ses relevés (`_fusion_en_double`, la
     cardinalité lue dans le contenu `c`) : ce que l'écran offre dans « Fusionner dans… »,
-    pour ne pas offrir ce que le serveur refuserait."""
+    pour ne pas offrir ce que le serveur refuserait. `doubles` : la lecture de la version,
+    à passer quand on demande pour plusieurs entrées (PERF-1) ; lue ici sinon."""
+    if doubles is None:
+        doubles = Doubles(conn, grille_id, version_id)
     return [k for k in vers
-            if not _fusion_en_double(conn, grille_id, version_id, cle_, k,
+            if not doubles.en_double(cle_, k,
                                      une=_cardinalite_de(c["entrees"][k], c) == "une")]
 
 
