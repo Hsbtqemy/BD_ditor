@@ -7,8 +7,9 @@ statut: livré
 
 **Arrêté sur** — 2026-12-09, `60c9931` : « Fusionner dans… » se calcule en une lecture de
 la version au lieu d'une requête par paire d'entrées. Pour une grille de la taille de
-« Linguistique », un geste passe de 4,9 s à 0,2 s sur le poste. Le commit est sur `dev` ;
-reste à le mesurer en production une fois déployé.
+« Linguistique », un geste passe de 4,9 s à 0,2 s sur le poste. Suite dans l'image verte le
+même jour (3 675 réussis, aucun échec) ; déployé le 2026-12-09, la version servie disant
+`a7685a0`. Reste à le mesurer en production, au geste.
 
 ## Reste
 
