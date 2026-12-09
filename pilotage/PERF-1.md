@@ -9,7 +9,7 @@ statut: livré
 la version au lieu d'une requête par paire d'entrées. Pour une grille de la taille de
 « Linguistique », un geste passe de 4,9 s à 0,2 s sur le poste. Suite dans l'image verte le
 même jour (3 675 réussis, aucun échec) ; déployé le 2026-12-09, la version servie disant
-`a7685a0`. Reste à le mesurer en production, au geste.
+`a7685a0` ; le geste est rapide en production (Hugo, 2026-12-09). Reste à voir si les autres écrans ralentissent encore pendant qu'on modifie une grille.
 
 ## Reste
 
@@ -20,7 +20,7 @@ même jour (3 675 réussis, aucun échec) ; déployé le 2026-12-09, la version 
 
 ### En production
 
-- [ ] **Modifier une entrée de « Linguistique » répond en moins d'une seconde** — attendu : après le déploiement de `60c9931`, dans la fiche du projet de l'Administration, ouvrir le formulaire de la grille « Linguistique », changer la définition d'une entrée employée et l'enregistrer : « ✓ enregistré » paraît en moins d'une seconde, et l'onglet Réseau des outils du navigateur donne moins d'une seconde à la requête `PATCH /api/grilles/<id>/entrees/<cle>`. Le 2026-12-09, avant le correctif, le même geste prenait plusieurs secondes au ressenti de Hugo
+- [x] **Modifier une entrée de « Linguistique » répond en moins d'une seconde** — attendu : après le déploiement de `60c9931`, dans la fiche du projet de l'Administration, ouvrir le formulaire de la grille « Linguistique », changer la définition d'une entrée employée et l'enregistrer : « ✓ enregistré » paraît en moins d'une seconde, et l'onglet Réseau des outils du navigateur donne moins d'une seconde à la requête `PATCH /api/grilles/<id>/entrees/<cle>`. Le 2026-12-09, avant le correctif, le même geste prenait plusieurs secondes au ressenti de Hugo ; après, rapide, constaté par Hugo en production le 2026-12-09
 - [ ] **Le reste de l'application ne ralentit plus pendant qu'on modifie une grille** — attendu : pendant qu'une personne enregistre des modifications dans le formulaire de « Linguistique », une autre qui change de planche dans l'Atelier voit la planche s'afficher sans délai perceptible. Si l'Atelier rame encore, la cause est ailleurs et reste à chercher (la mémoire : cf. `CONC-2`)
 
 ## Contexte
