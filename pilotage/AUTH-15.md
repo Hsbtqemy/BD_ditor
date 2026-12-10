@@ -41,6 +41,8 @@ de la ligne choisie sur maquette. Rien n'est écrit.
 
 - [ ] **« Qui entre » de la base dit « par défaut »** — attendu : dans la Bibliothèque, onglet « Qui entre » de la base, groupe « Par le projet », un membre qui suit le projet se lit « membre · par défaut », un membre réglé à part « membre · lecture », avec les gestes de son niveau propre, et « Régler dans le projet ↗ »
 
+- [ ] **« Inviter… » du bac à sable n'offre pas le réglage** — attendu : dans un bac à sable, « Inviter… » de la ligne rayée, la ligne d'un invité porte son login, « depuis le … » et ✕, sans liste d'accès à la base ; `PUT …/membres` d'un bac à sable qui porte un niveau de base est refusé par un 422 nommé
+
 - [ ] **Une page ouverte avant la fermeture ne perd pas la saisie** — attendu : la page Annotation du compte ouverte sur une planche de la base, sa ligne passée à « lecture » dans l'autre fenêtre ; il écrit une note et quitte le champ : rien n'est écrit, un message le dit, la note reste dans le champ ; la page rechargée, la planche se lit éteinte
 
 ## Contexte
@@ -70,8 +72,8 @@ Elle garde à « Qui entre » une seule règle sur toutes les collections, et un
 lire, pour chaque projet, le niveau des lignes par lesquelles le compte en est : son login
 et ses groupes), `projet_acces` (une colonne, migration v41) et le module montable
 `static/lib/membres-projet.js`, qui a deux hôtes : la fiche du projet et le dialogue
-« Inviter… » du bac à sable (mode `bacASable`), où le réglage n'est probablement pas à
-offrir — à confirmer avec la maquette.
+« Inviter… » du bac à sable (mode `bacASable`), où le réglage n'est PAS offert (Hugo,
+2026-12-10).
 
 **La forme de la ligne** — tranchée par Hugo le 2026-12-10 sur une maquette interactive à
 quatre formes (deux listes ; les exceptions seulement, une pastille et un réglage replié ;
@@ -84,9 +86,9 @@ native de plus sur la même ligne. Retouches de Hugo : la valeur par défaut se 
 un nom accessible et une infobulle ; « par défaut (…) » en encre discrète, pour que les
 exceptions ressortent sans pastille ; la ligne du responsable dit « propriétaire de la base »,
 en texte. La maquette : https://claude.ai/artifact/2FZdo3DAqVbaa9qpXxYUvX (cadre « A — Deux
-listes (retenue) », et « E » pour la Bibliothèque). Restent ouverts : le réglage dans
-« Inviter… » du bac à sable (probablement absent), et le signal d'une ligne « Entrés ici » qui
-s'additionne à la fermeture (cf. plus bas) — la maquette ne les montre pas.
+listes (retenue) », et « E » pour la Bibliothèque). Pas de réglage dans « Inviter… » du bac
+à sable (Hugo, 2026-12-10). Reste ouvert : le signal d'une ligne « Entrés ici » qui
+s'additionne à la fermeture (cf. plus bas) — la maquette ne le montre pas.
 
 **Deux lignes pour une personne** — Hugo, 2026-12-10 : « Si un membre rentre par le groupe
 et par son compte, c'est son compte qui prime. » La ligne la plus PRÉCISE l'emporte, dans
