@@ -18,6 +18,8 @@ n'est écrit. La forme se tranche sur une maquette interactive avant toute ligne
 - [x] **Le rôle reste cumulé, seul le niveau de la base suit le compte** — attendu : Hugo confirme qu'un compte `membre` par son login et `responsable` par un groupe reste responsable (la règle d'aujourd'hui), la primauté du compte ne valant que pour le niveau de la base. Confirmé par Hugo le 2026-12-10
 - [ ] **La maquette de la ligne de membre est tranchée** — attendu : une maquette interactive de « Qui y entre » dans la fiche d'un projet de l'Administration, et de « Qui entre » de la base (groupe « Par le projet »), sur laquelle Hugo a choisi la forme du réglage et ses mots
 
+- [ ] **Le cran « écriture » ne promet plus « gérer le vocabulaire »** — attendu : le libellé de l'acte `vocabulaire` d'`autorisation.ACTES` réécrit ou retiré, sur les mots de Hugo ; vu le 2026-12-10 : le vocabulaire d'hier est parti avec la v39 (ANN-7), une grille se gère par qui gère le projet, et un écrivain ne fait que créer et renommer des étiquettes provisoires du Mode libre — « Qui entre » promet encore l'ancien geste à tout écrivain
+
 ### Le serveur
 
 - [ ] **Fermer l'écriture d'un membre lui laisse la lecture de la base, et rien d'autre ne change** — attendu : base ouverte, deux membres A et B ; la ligne de A réglée à « lecture » ; A reçoit 404 en écriture sur un album de la base et le lit, B écrit encore ; remise à « comme le projet », A écrit de nouveau. Joué sous les deux identités, sur la route d'écriture d'une région
