@@ -6,8 +6,8 @@ statut: à venir
 # AUTH-15 — fermer l'écriture d'un membre sur la base, sans toucher aux autres
 
 **Point de départ** — 2026-12-09 : la demande de Hugo et la règle lue dans le code ; le
-2026-12-10, le cas des deux lignes tranché et l'effet sur le travail fait vérifié. Rien
-n'est écrit. La forme se tranche sur une maquette interactive avant toute ligne de code.
+2026-12-10, le cas des deux lignes tranché, l'effet sur le travail fait vérifié et la forme
+de la ligne choisie sur maquette. Rien n'est écrit.
 
 ## Reste
 
@@ -16,7 +16,7 @@ n'est écrit. La forme se tranche sur une maquette interactive avant toute ligne
 - [x] **La règle est choisie** — attendu : l'option retenue écrite dans le Contexte. (a) proposée : un niveau d'accès à la base PAR LIGNE de membre du projet (`projet_acces`), « comme le projet », « lecture » ou « écriture », qui remplace pour ce membre la position du projet ; (b) écartée en proposition : une ligne explicite de la base qui l'emporte sur l'accès dérivé, ce qui donnerait aux lignes de la base un autre sens qu'à celles de toute autre collection. Tranché par Hugo le 2026-12-10 : **(a)**, avec « aucun accès » en plus
 - [x] **Le cas d'une personne membre par deux lignes est tranché** — attendu : écrit dans le Contexte, pour un étudiant membre par son login ET par le groupe `etudiants`, quand la ligne du groupe passe en lecture : (1) la ligne la plus généreuse l'emporte (la règle des accès aujourd'hui), donc il écrit encore ; ou (2) la ligne la plus restrictive l'emporte. Tranché par Hugo le 2026-12-10, ni l'un ni l'autre : **la ligne de son COMPTE prime** (cf. Contexte)
 - [x] **Le rôle reste cumulé, seul le niveau de la base suit le compte** — attendu : Hugo confirme qu'un compte `membre` par son login et `responsable` par un groupe reste responsable (la règle d'aujourd'hui), la primauté du compte ne valant que pour le niveau de la base. Confirmé par Hugo le 2026-12-10
-- [ ] **La maquette de la ligne de membre est tranchée** — attendu : une maquette interactive de « Qui y entre » dans la fiche d'un projet de l'Administration, et de « Qui entre » de la base (groupe « Par le projet »), sur laquelle Hugo a choisi la forme du réglage et ses mots
+- [x] **La maquette de la ligne de membre est tranchée** — attendu : une maquette interactive de « Qui y entre » dans la fiche d'un projet de l'Administration, et de « Qui entre » de la base (groupe « Par le projet »), sur laquelle Hugo a choisi la forme du réglage et ses mots. Tranché par Hugo le 2026-12-10 : la forme A, deux listes, retouchée (cf. Contexte, « La forme de la ligne »)
 
 - [ ] **Le cran « écriture » ne promet plus « gérer le vocabulaire »** — attendu : le libellé de l'acte `vocabulaire` d'`autorisation.ACTES` réécrit ou retiré, sur les mots de Hugo ; vu le 2026-12-10 : le vocabulaire d'hier est parti avec la v39 (ANN-7), une grille se gère par qui gère le projet, et un écrivain ne fait que créer et renommer des étiquettes provisoires du Mode libre — « Qui entre » promet encore l'ancien geste à tout écrivain
 
@@ -35,7 +35,11 @@ n'est écrit. La forme se tranche sur une maquette interactive avant toute ligne
 
 ### L'écran
 
-- [ ] **Hugo ferme puis rouvre l'écriture d'un compte de test sur la recette** — attendu : dans l'Administration, fiche du projet, « Qui y entre », la ligne d'un compte membre passée à « lecture » ; ce compte, dans une autre fenêtre, ouvre une planche de la base dans la page Annotation et la voit éteinte comme une grille qu'on ne fait que lire ; la ligne remise à « comme le projet » et la page actualisée, il pose un relevé
+- [ ] **Hugo ferme puis rouvre l'écriture d'un compte de test sur la recette** — attendu : dans l'Administration, fiche du projet, « Qui y entre », la ligne d'un compte membre passée à « lecture » ; ce compte, dans une autre fenêtre, ouvre une planche de la base dans la page Annotation et la voit éteinte comme une grille qu'on ne fait que lire ; la ligne remise à « par défaut (écriture) » et la page actualisée, il pose un relevé
+
+- [ ] **La ligne de membre a la forme retenue** — attendu : dans « Qui y entre » de la fiche d'un projet, une ligne de membre porte, après la liste du rôle, une seconde liste sans libellé visible, nommée « Accès de <qui> à la base » pour le lecteur d'écran et « Accès à la base » au survol, aux valeurs « par défaut (écriture) », « lecture », « écriture », « aucun accès » ; « par défaut (…) » suit la position du projet quand on la change et se lit en encre discrète, une valeur choisie en encre normale ; la ligne d'un responsable dit « propriétaire de la base » en texte, sans liste ; l'audit axe ne relève rien sur la fiche, dans les quatre thèmes
+
+- [ ] **« Qui entre » de la base dit « par défaut »** — attendu : dans la Bibliothèque, onglet « Qui entre » de la base, groupe « Par le projet », un membre qui suit le projet se lit « membre · par défaut », un membre réglé à part « membre · lecture », avec les gestes de son niveau propre, et « Régler dans le projet ↗ »
 
 - [ ] **Une page ouverte avant la fermeture ne perd pas la saisie** — attendu : la page Annotation du compte ouverte sur une planche de la base, sa ligne passée à « lecture » dans l'autre fenêtre ; il écrit une note et quitte le champ : rien n'est écrit, un message le dit, la note reste dans le champ ; la page rechargée, la planche se lit éteinte
 
@@ -68,6 +72,21 @@ et ses groupes), `projet_acces` (une colonne, migration v41) et le module montab
 `static/lib/membres-projet.js`, qui a deux hôtes : la fiche du projet et le dialogue
 « Inviter… » du bac à sable (mode `bacASable`), où le réglage n'est probablement pas à
 offrir — à confirmer avec la maquette.
+
+**La forme de la ligne** — tranchée par Hugo le 2026-12-10 sur une maquette interactive à
+quatre formes (deux listes ; les exceptions seulement, une pastille et un réglage replié ;
+un tableau ; quatre boutons accolés), avec le même scénario : une promotion passée en lecture,
+deux de ses étudiants avec une ligne à leur compte. Le tableau a paru disproportionné à Hugo,
+les deux listes « la plus cohérente » : le niveau de la base prend la forme du rôle, une liste
+native de plus sur la même ligne. Retouches de Hugo : la valeur par défaut se dit « par défaut
+(écriture) » et non « comme le projet » ; le libellé « Base » devant la liste est retiré (ni
+« Base » ni « Droits » : le second promettrait plus que l'accès à la base), la liste gardant
+un nom accessible et une infobulle ; « par défaut (…) » en encre discrète, pour que les
+exceptions ressortent sans pastille ; la ligne du responsable dit « propriétaire de la base »,
+en texte. La maquette : https://claude.ai/artifact/2FZdo3DAqVbaa9qpXxYUvX (cadre « A — Deux
+listes (retenue) », et « E » pour la Bibliothèque). Restent ouverts : le réglage dans
+« Inviter… » du bac à sable (probablement absent), et le signal d'une ligne « Entrés ici » qui
+s'additionne à la fermeture (cf. plus bas) — la maquette ne les montre pas.
 
 **Deux lignes pour une personne** — Hugo, 2026-12-10 : « Si un membre rentre par le groupe
 et par son compte, c'est son compte qui prime. » La ligne la plus PRÉCISE l'emporte, dans
