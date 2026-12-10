@@ -111,25 +111,6 @@ def test_chaque_acte_se_joue_au_niveau_qu_il_declare(client, derriere_proxy, mon
         assert r.status_code in (201, 404), r.text
         return r.status_code == 201
 
-    # ANN-7 — le vocabulaire est une grille : le geste qui le gère, au niveau d'un membre de
-    # la collection, est d'y faire naître une entrée en la posant, dans une grille OUVERTE.
-    # (C'était `POST /api/tags`, parti avec le basculement.)
-    repli = next(p for p in client.get("/api/projets", headers=ADMIN).json() if p.get("repli"))
-    g = client.post(f"/api/projets/{repli['id']}/grilles", headers=ADMIN,
-                    json={"nom": "Actes", "porte_sur": "case", "ouverte": True})
-    assert g.status_code == 201, g.text
-    gid = g.json()["grille_id"]
-    r = client.put(f"/api/projets/{repli['id']}/grilles/{gid}/activation", headers=ADMIN,
-                   json={"version": 1})
-    assert r.status_code == 200, r.text
-
-    def vocabulaire(h):
-        r = client.post("/api/releves", headers=h,
-                        json={"region_id": region_id, "grille_id": gid, "version": 1,
-                              "nouvelle_entree": {"libelle": f"motif {h['Remote-User']}"}})
-        assert r.status_code in (201, 404), r.text
-        return r.status_code == 201
-
     def lots(h):
         r = client.post("/api/jobs", json={"passes": ["segmenter"], "album_ids": [album_lot]},
                         headers=h)
@@ -144,7 +125,7 @@ def test_chaque_acte_se_joue_au_niveau_qu_il_declare(client, derriere_proxy, mon
         return r.status_code in (200, 201)
 
     gestes = {"lire": lire, "annoter": annoter, "structurer": structurer,
-              "vocabulaire": vocabulaire, "lots": lots, "decider": decider}
+              "lots": lots, "decider": decider}
     assert set(gestes) == {a["code"] for a in ACTES}, "un acte sans geste qui le joue"
     for acte in ACTES:
         rang_acte = NIVEAUX.index(acte["niveau"])
@@ -176,9 +157,10 @@ def test_des_actes_lies_ont_le_meme_niveau_et_la_table_est_saine():
             liaisons.setdefault(a["lies"], set()).add(a["niveau"])
     # Une barre dessinée entre deux actes qui n'ont pas le même niveau serait fausse.
     assert all(len(niveaux) == 1 for niveaux in liaisons.values()), liaisons
-    # Aujourd'hui, les quatre actes d'écriture sont inséparables.
+    # Aujourd'hui, les trois actes d'écriture sont inséparables (« gérer le vocabulaire »
+    # retiré le 2026-12-10, AUTH-15).
     assert {a["code"] for a in ACTES if a["lies"] == ECRITURE} == \
-        {"annoter", "structurer", "vocabulaire", "lots"}
+        {"annoter", "structurer", "lots"}
 
 
 def test_aucune_garde_ne_lit_la_description():

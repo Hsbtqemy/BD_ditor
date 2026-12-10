@@ -112,15 +112,17 @@ NIVEAUX = (LECTURE, ECRITURE, PROPRIETAIRE)
 #
 # LIBELLÉS VALIDÉS par Hugo le 2026-09-17 (AUTH-12). Ce sont des données : les changer ne
 # touche que cette table et ses tests. Les CODES, eux, ne suivent pas les libellés —
-# `structurer` et `lots` sont restés quand leurs libellés ont changé.
+# `structurer` et `lots` sont restés quand leurs libellés ont changé. L'acte `vocabulaire`
+# (« gérer le vocabulaire ») est RETIRÉ le 2026-12-10 (AUTH-15, Hugo) : le vocabulaire d'hier
+# est parti avec la v39 d'ANN-7, une grille se gère par qui gère le projet, et ce qu'un
+# écrivain fait encore — créer et renommer une étiquette provisoire du Mode libre — n'est
+# qu'une part d'« annoter ».
 ACTES = (
     {"code": "lire", "libelle": "lire", "niveau": LECTURE, "lies": None,
      "avertissement": None},
     {"code": "annoter", "libelle": "annoter", "niveau": ECRITURE, "lies": ECRITURE,
      "avertissement": None},
     {"code": "structurer", "libelle": "organiser les albums", "niveau": ECRITURE,
-     "lies": ECRITURE, "avertissement": None},
-    {"code": "vocabulaire", "libelle": "gérer le vocabulaire", "niveau": ECRITURE,
      "lies": ECRITURE, "avertissement": None},
     {"code": "lots", "libelle": "lancer la reconnaissance automatique", "niveau": ECRITURE,
      "lies": ECRITURE, "avertissement": None},

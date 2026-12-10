@@ -30,8 +30,6 @@ const AUJOURDHUI = {
     { code: "annoter", libelle: "annoter", niveau: "ecriture", lies: "ecriture", avertissement: null },
     { code: "structurer", libelle: "organiser les albums", niveau: "ecriture", lies: "ecriture",
       avertissement: AVERTISSEMENT },
-    { code: "vocabulaire", libelle: "gérer le vocabulaire", niveau: "ecriture", lies: "ecriture",
-      avertissement: null },
     { code: "lots", libelle: "lancer la reconnaissance automatique", niveau: "ecriture", lies: "ecriture", avertissement: null },
     { code: "decider", libelle: "décider qui entre", niveau: "proprietaire", lies: null,
       avertissement: null },
@@ -47,10 +45,11 @@ const CONTRIBUTION = {
   hors_rang: AUJOURDHUI.hors_rang.map((h) => ({ ...h })),
 };
 
-// AUTH-10 : le vocabulaire passe HORS RANG, sur le modèle d'« exporter ».
+// AUTH-10 : le vocabulaire passe HORS RANG, sur le modèle d'« exporter ». Hypothèse
+// d'histoire : l'acte a quitté l'échelle le 2026-12-10 (AUTH-15), elle garde sa forme.
 const VOCABULAIRE_HORS_RANG = {
   echelle: [...AUJOURDHUI.echelle],
-  actes: AUJOURDHUI.actes.filter((a) => a.code !== "vocabulaire").map((a) => ({ ...a })),
+  actes: AUJOURDHUI.actes.map((a) => ({ ...a })),
   hors_rang: [...AUJOURDHUI.hors_rang.map((h) => ({ ...h })),
               { code: "vocabulaire", libelle: "gérer le vocabulaire", champ: "vocabulaire",
                 d_office: "proprietaire" }],
@@ -81,18 +80,18 @@ for (const [nom, d] of CAS_INVALIDES) {
 const forme = (cols) => cols.map((c) => (c.type === "cran" ? `${c.niveau}[${c.actes.map((a) => a.code)}]`
                                                           : `+${c.code}`));
 
-test("aujourd'hui : l'échelle entière, puis le hors rang, et les quatre actes d'écriture en UN cran", () => {
+test("aujourd'hui : l'échelle entière, puis le hors rang, et les trois actes d'écriture en UN cran", () => {
   assert.deepEqual(forme(D.colonnes(AUJOURDHUI)),
-                   ["lecture[lire]", "ecriture[annoter,structurer,vocabulaire,lots]",
+                   ["lecture[lire]", "ecriture[annoter,structurer,lots]",
                     "proprietaire[decider]", "+exporter"]);
   assert.equal(D.colonnes(AUJOURDHUI)[1].libelle,
-               "annoter · organiser les albums · gérer le vocabulaire · lancer la reconnaissance automatique");
+               "annoter · organiser les albums · lancer la reconnaissance automatique");
 });
 
 test("contribution : un cran de PLUS, et « annoter » y est seul", () => {
   assert.deepEqual(forme(D.colonnes(CONTRIBUTION)),
                    ["lecture[lire]", "contribution[annoter]",
-                    "ecriture[structurer,vocabulaire,lots]", "proprietaire[decider]", "+exporter"]);
+                    "ecriture[structurer,lots]", "proprietaire[decider]", "+exporter"]);
 });
 
 test("vocabulaire hors rang : une case À CÔTÉ de plus, et le cran d'écriture la perd", () => {
@@ -106,7 +105,7 @@ test("les crans suivent l'ÉCHELLE, même si les actes arrivent dans le désordr
   assert.deepEqual(D.crans(d).map((c) => c.niveau), AUJOURDHUI.echelle);
   // Dans un cran, l'ordre servi est gardé : c'est l'ordre des colonnes.
   assert.deepEqual(D.crans(d)[1].actes.map((a) => a.code),
-                   ["lots", "vocabulaire", "structurer", "annoter"]);
+                   ["lots", "structurer", "annoter"]);
 });
 
 test("un cran sans acte reste un cran, nommé par son niveau", () => {
@@ -228,15 +227,15 @@ const CAS_LUS = [
   [AUJOURDHUI, "lecture", {}, "lire"],
   [AUJOURDHUI, "lecture", { exporter: true }, "lire, exporter"],
   [AUJOURDHUI, "ecriture", {},
-   "lire, annoter · organiser les albums · gérer le vocabulaire · lancer la reconnaissance automatique"],
+   "lire, annoter · organiser les albums · lancer la reconnaissance automatique"],
   [AUJOURDHUI, "ecriture", { exporter: true },
-   "lire, annoter · organiser les albums · gérer le vocabulaire · lancer la reconnaissance automatique, exporter"],
+   "lire, annoter · organiser les albums · lancer la reconnaissance automatique, exporter"],
   [AUJOURDHUI, "proprietaire", { exporter: false }, "tous les actes, dont décider qui entre"],
   // Un niveau inconnu se dit tel quel : il ne disparaît pas (règle de l'étape 2, gardée).
   [AUJOURDHUI, "contribution", {}, "contribution"],
   [CONTRIBUTION, "contribution", {}, "lire, annoter"],
   [CONTRIBUTION, "ecriture", {},
-   "lire, annoter, organiser les albums · gérer le vocabulaire · lancer la reconnaissance automatique"],
+   "lire, annoter, organiser les albums · lancer la reconnaissance automatique"],
   [VOCABULAIRE_HORS_RANG, "ecriture", { vocabulaire: true },
    "lire, annoter · organiser les albums · lancer la reconnaissance automatique, gérer le vocabulaire"],
 ];
