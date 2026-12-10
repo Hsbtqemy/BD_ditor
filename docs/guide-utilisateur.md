@@ -938,7 +938,11 @@ règle d'accès (cf. §2).
     *nom exact* et répondre à *Compte ou groupe ?*, sans valeur par défaut : un groupe
     entré comme compte ne ferait entrer personne. Puis *+ Faire entrer*. **On entre
     toujours *membre*** ; pour nommer un responsable, changez le rôle sur sa ligne (*membre*
-    / *responsable du projet*). Le ✕ de la ligne fait sortir. Les marques sont celles de
+    / *responsable du projet*). La seconde liste de la ligne règle son **accès à la base** :
+    *par défaut (…)* suit le choix du projet, rappelé entre parenthèses ; *lecture*,
+    *écriture* ou *aucun accès* valent pour cette ligne seule. La ligne d'un compte
+    l'emporte sur celles de ses groupes. Une ligne de responsable dit *propriétaire de la
+    base*. Le ✕ de la ligne fait sortir. Les marques sont celles de
     *Qui entre* : *inconnu de l'annuaire*, *non vérifié*, *n'a pas encore ouvert
     l'application* — elles avertissent, elles ne bloquent pas. Et la partie le rappelle à
     chaque fois : *Entrer dans le projet n'ouvre que sa collection de base, selon ce que le

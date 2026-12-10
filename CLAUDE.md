@@ -1085,7 +1085,14 @@ et n'y gagne que des lignes d'appel ; le découpage du fichier (ARCH-1) reste en
   pas de projet ; elle naît NEUVE et vide, le projet de repli compris — aucune collection
   existante ne devient une base, ni la « Collection par défaut », décision de Hugo du
   2026-10-17 sur le constat 1 de la relecture croisée). Ses responsables en sont PROPRIÉTAIRES ; ses membres y entrent au niveau
-  `collection.acces_membres` (`ecriture`, `lecture`, ou NULL — protégée) ; les deux sont
+  `collection.acces_membres` (`ecriture`, `lecture`, ou NULL — protégée) — sauf la ligne de
+  membre qui règle le SIEN (AUTH-15, v41, Hugo, 2026-12-10 : `projet_acces.acces_base`,
+  « par défaut » · `lecture` · `ecriture` · « aucun accès », NULL pour « par défaut », posé
+  par `PUT …/membres` et refusé par un 422 nommé dans un bac à sable ; la ligne du COMPTE
+  l'emporte sur celles de ses groupes, dans les deux sens, et sans elle le plus généreux des
+  groupes gagne — `autorisation.niveau_dans_la_base`) ; « aucun accès » ferme la base et
+  rien d'autre : la personne reste du projet, et une ligne « Entrés ici » de la base s'y
+  AJOUTE ; les deux sont
   DÉRIVÉS dans `Portee.__init__` à partir de `autorisation.bases_des_projets`, jamais
   recopiés dans `collection_acces` : qui sort du projet sort de la base, un responsable
   rétrogradé n'en est plus propriétaire, un groupe membre y fait entrer les siens, et
@@ -1478,7 +1485,7 @@ La table virtuelle FTS5 `recherche` est **dénormalisée** : par région, le tex
 
 ### Schéma & migrations
 
-`database.py` : `SCHEMA_VERSION` (actuellement 40). À tout changement structurel : incrémenter et ajouter une étape dans `_migrate()` (gaté par `user_version` ; refus de rétrograder). Conventions :
+`database.py` : `SCHEMA_VERSION` (actuellement 41). À tout changement structurel : incrémenter et ajouter une étape dans `_migrate()` (gaté par `user_version` ; refus de rétrograder). Conventions :
 - **Chaque migration se vérifie sur une VRAIE base de la version précédente** — règle posée par Hugo le 2026-10-16. Une base « défaite » à la main (une base neuve dont on retire colonnes et tables, puis qu'on ramène en arrière par `user_version`) n'a ni destructions, ni journal, ni dossiers d'images : la v30 passait toute sa suite sur de telles bases, et la relecture croisée l'a prise en défaut deux fois sur une base faite par le code v29 — une planche détruite que seule une activité nommait, un album détruit dont seul le dossier d'images restait, deux identifiants rendus après migration. La vraie base se fabrique par `tools/fabriquer_base_de_version.py <commit> tests/bases/v<N>-<commit>.sql`, qui fait tourner le code du commit lui-même — ses routes, sous trois comptes, avec des destructions en haut de chaque table — et vide la base en SQL ; le test de la migration suivante la charge et migre (`tests/test_identifiants_v30.py` lit `tests/bases/v29-10a3a90.sql`). Le commit est le dernier état de la version précédente — la tête de `main` avant la migration.
 - **Des identifiants qui ne reviennent jamais** (v30, décision de Hugo du 2026-10-15) : `albums`, `planches`, `regions`, `personnages` portent `AUTOINCREMENT`, comme les tables neuves `document` et `demande`. Sans lui SQLite rend au suivant l'identifiant du dernier détruit, et le journal, qui désigne ses cibles par identifiant et leur survit, mêlait deux objets. `projet` le porte depuis la v31 (D8), par la même reconstruction, son compteur amorcé au-dessus de ce que le journal, `demande.projet_id` et `document.projet_origine_id` ont nommé (`database._HORS_JOURNAL`). `collection` le porte depuis la v35 (COL-4) : les bacs à sable en font naître et mourir chaque semaine, et ses identifiants se réattribuaient — son compteur est amorcé au-dessus de ce que le journal et `demande.collection_id` ont nommé ; le NOM gardé à côté de l'identifiant dans une demande (`demande.collection_nom`, `demande_document.titre`) et dans la charge d'un emploi (`journal.journaliser_emploi`) reste, pour une collection supprimée qui ne se lit plus ; `demande.projet_nom` et `document.projet_origine_nom` gardent celui d'un projet supprimé, que son identifiant ne nomme plus. La vraie base de la v30 est `tests/bases/v30-5e7f56b.sql` (`tests/test_migration_v31.py`) ; celle de la v34, `tests/bases/v34-35cc4a3.sql` (`tests/test_migration_v35.py`) ; celle de
 la v35, `tests/bases/v35-f8dfa5c.sql` (`tests/test_migration_v36.py`), qui porte le jeu des
@@ -1503,8 +1510,13 @@ et de personnage, une annotation qui ne porte que des tags — et des actes annu
 brouillon v2, construite au formulaire, de travail, de bac à sable —, une grille née du
 classeur d'une autre AVANT la v40, et une grille supprimée en haut de sa table. La v40 pose
 l'IDENTIFIANT d'une grille (un UUID, `grille.identifiant`, unique) et son ORIGINE
-(`derivee_de_identifiant`, `derivee_de_nom`, `derivee_de_version`, NULL pour l'existant). La
-vraie base de la v40 n'existe pas encore : elle se fabrique pour la migration suivante.
+(`derivee_de_identifiant`, `derivee_de_nom`, `derivee_de_version`, NULL pour l'existant).
+Celle de la v40, `tests/bases/v40-a7685a0.sql` (`tests/test_migration_v41.py` ; les tests
+d'avant mettent la v41 de côté par `tests/migration_v41.py`), porte des bases aux trois
+positions et des membres par compte et par groupe. La v41 (AUTH-15) pose
+`projet_acces.acces_base`, NULL — « par défaut » — pour tout l'existant : la portée de chacun
+dans la base est la même avant et après, ce que le test JOUE. La vraie base de la v41
+n'existe pas encore : elle se fabrique pour la migration suivante.
 - **La v39 détruit le vocabulaire d'hier et recrée l'index plein texte** (ANN-7, le
   basculement ; `database._basculer_le_vocabulaire`) : les annotations sans note, puis les sept
   tables (`TABLES_DU_VOCABULAIRE_D_HIER`, enfants d'abord, clés actives), puis `recherche`

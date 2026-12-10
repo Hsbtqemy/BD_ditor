@@ -27,6 +27,7 @@ import pytest
 
 import database
 import migration_v38
+import migration_v41
 import migration_v39
 from migration_v38 import COLONNES_V38
 
@@ -82,6 +83,9 @@ COLONNES_NEUVES["regions"] = (*COLONNES_NEUVES.get("regions", ()), "nom")
 # `tests/test_migration_v38.py`).
 TABLES_NEUVES.discard("geste_sur_copie")
 for _t, _c in COLONNES_V38.items():
+    COLONNES_NEUVES[_t] = (*COLONNES_NEUVES.get(_t, ()), *_c)
+# La v41 (AUTH-15) pose le niveau de la base propre à une ligne de membre (`migration_v41`).
+for _t, _c in migration_v41.COLONNES_V41.items():
     COLONNES_NEUVES[_t] = (*COLONNES_NEUVES.get(_t, ()), *_c)
 
 

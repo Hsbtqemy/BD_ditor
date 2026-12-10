@@ -14,6 +14,12 @@
    projet n'ouvre que sa collection de BASE, selon la position que le projet a choisie (D10) ;
    chacune des autres garde son « Qui entre ».
 
+   L'ACCÈS À LA BASE SE RÈGLE LIGNE PAR LIGNE (AUTH-15, tranché par Hugo sur maquette le
+   2026-12-10) : une seconde liste après le rôle, sans libellé visible — son nom accessible
+   et son infobulle disent « Accès à la base » —, « par défaut (…) » en encre discrète, une
+   valeur choisie en encre normale. La ligne d'un responsable dit « propriétaire de la base »
+   en texte : sa ligne ne le règle pas. Pas dans un bac à sable (le serveur le refuse).
+
    LE CONTRAT.
 
      BDMembresProjet.monter(cible, options) → { rafraichir, focaliser, demonter }
@@ -167,7 +173,32 @@
         + `${esc(lib.libelleRole(r))}</option>`).join("") + `</select>`;
   }
 
-  /* Une LISTE et non un tableau : trois choses par membre, qui se rangent en ligne quand la
+  /* L'accès à la base d'une ligne (AUTH-15) : une liste de `BDProjet.ACCES_BASE` pour un
+     membre, « propriétaire de la base » pour un responsable, rien pour un projet sans base.
+     « par défaut » porte la position du projet entre parenthèses, lue au rendu dans
+     `options.base()`, et se dit en encre discrète (`mp-base-defaut`) : les exceptions
+     ressortent sans pastille. Une valeur inconnue s'affiche telle quelle, en plus des autres,
+     comme un rôle inconnu. */
+  function baseHtml(m, a) {
+    const lib = projetLib();
+    const base = baseLue(m);
+    if (base === null) return "";
+    if (lib.estResponsable(a.role)) {
+      return `<span class="mp-base-fixe muted">propriétaire de la base</span>`;
+    }
+    const position = base === undefined ? undefined
+      : (base.acces_membres === undefined ? null : base.acces_membres);
+    const courant = a.acces_base || lib.ACCES_BASE[0].valeur;
+    const valeurs = lib.ACCES_BASE.map((x) => x.valeur);
+    if (!valeurs.includes(courant)) valeurs.push(courant);
+    const defaut = courant === lib.ACCES_BASE[0].valeur;
+    return `<select class="mp-base${defaut ? " mp-base-defaut" : ""}" ${cle(a)}
+              title="Accès à la base" aria-label="Accès de ${esc(a.principal)} à la base">`
+      + valeurs.map((v) => `<option value="${esc(v)}"${v === courant ? " selected" : ""}>`
+        + `${esc(lib.libelleAccesBase(v, position))}</option>`).join("") + `</select>`;
+  }
+
+  /* Une LISTE et non un tableau : quatre choses par membre, qui se rangent en ligne quand la
      place est là et passent à la ligne sinon, sans cadre qui défile ni second rendu. */
   function listeHtml(m) {
     const etat = m.etat;
@@ -183,6 +214,7 @@
         <span class="mp-qui">${qui(a)}</span>
         <span class="mp-signal">${signal(m, a)}</span>
         ${roleHtml(a)}
+        ${baseHtml(m, a)}
         ${depuis ? `<span class="mp-depuis">depuis le ${depuis}</span>` : ""}
         <button class="ghost small mp-sortir" type="button" ${cle(a)}
                 aria-label="Faire sortir ${esc(a.principal)} du projet">✕</button></li>`;
@@ -282,6 +314,12 @@
     const notes = [`<p class="col-note mp-n-ouvre-rien">Entrer dans le projet n'ouvre que sa
       collection de base, selon ce que le projet a choisi : chaque autre collection garde son
       « Qui entre ».</p>`];
+    // AUTH-15 (Hugo, 2026-12-10) — une phrase, et non une mention sur la ligne : une ligne
+    // « Entrés ici » de la base s'ajoute au réglage d'une ligne de membre.
+    if (baseLue(m) !== null) {
+      notes.push(`<p class="col-note mp-n-entres-ici">Une ligne « Entrés ici » de la base
+      s'ajoute à ce réglage.</p>`);
+    }
     const an = m.etat.annuaire && m.etat.annuaire.annuaire;
     if (an && an.etat === "non_verifie") {
       notes.push(`<p class="col-note mp-annuaire-note">L'annuaire ne répond pas : impossible de
@@ -411,6 +449,17 @@
     const ok = await tenter(m, () => env.apiSend("PUT", routeMembres(m),
       { genre: a.genre, principal: a.principal, role: select.value }));
     await apres(m, `.mp-role${sel(a)}`);
+    changement(m, ok);
+  }
+
+  /* Régler l'accès d'une ligne à la base (AUTH-15) : le même `PUT`, avec le rôle qu'elle a
+     déjà et l'accès choisi. */
+  async function gesteBase(m, select) {
+    const a = membreDe(m, select);
+    if (!a) { rendre(m); return; }
+    const ok = await tenter(m, () => env.apiSend("PUT", routeMembres(m),
+      { genre: a.genre, principal: a.principal, role: a.role, acces_base: select.value }));
+    await apres(m, `.mp-base${sel(a)}`);
     changement(m, ok);
   }
 
@@ -545,6 +594,7 @@
       const t = ev.target;
       if (!t.matches) return;
       if (t.matches(".mp-role")) gesteRole(m, t);
+      else if (t.matches(".mp-base")) gesteBase(m, t);
       else if (t.matches(".mp-choix")) {
         t.dataset.touche = "1";
         const libre = sec.querySelector(".mp-libre");

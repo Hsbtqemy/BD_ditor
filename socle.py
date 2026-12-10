@@ -2196,6 +2196,10 @@ class MembreIn(BaseModel):
     genre: str = autorisation.UTILISATEUR      # 'utilisateur' | 'groupe'
     principal: str
     role: str = autorisation.MEMBRE            # 'membre' | 'responsable'
+    # AUTH-15 — le niveau de la base PROPRE à cette ligne (`autorisation.ACCES_BASE` :
+    # 'defaut' | 'lecture' | 'ecriture' | 'aucun'). Omis : inchangé sur une ligne qui existe,
+    # « par défaut » sur une ligne neuve — changer un rôle ne remet pas le réglage à zéro.
+    acces_base: Optional[str] = None
 
 
 class CollectionUpdate(BaseModel):

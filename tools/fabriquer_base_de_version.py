@@ -62,7 +62,11 @@ Ce que le parcours pose, et pourquoi :
 - à partir de la v39 (`_parcours_v39`, ANN-7) : une grille construite au formulaire, le
   brouillon v2 d'une grille fermée, une grille née du classeur d'une autre AVANT la v40 (il
   ne porte rien), une grille supprimée en haut de sa table — avec la grille de travail de
-  chaque projet et celle d'un bac à sable, que le code v39 fait naître.
+  chaque projet et celle d'un bac à sable, que le code v39 fait naître ;
+- à partir de la v40 (`_parcours_v40`, AUTH-15) : un projet dont la base est OUVERTE EN
+  LECTURE, deux comptes et un groupe membres — pour que la v41, qui pose le niveau de la
+  base propre à une ligne, ait les trois positions et les deux genres de ligne à ne pas
+  toucher.
 
 Le parcours n'emploie que des routes stables depuis la v29, sauf le vocabulaire (tags,
 dimensions, valeurs, attributs, domaines), que la v39 retire : ses appels sont gardés
@@ -291,7 +295,26 @@ def _jouer_le_parcours(main, database, journal) -> dict:
             faits.update(_parcours_v38(c, faits))
         if database.SCHEMA_VERSION >= 39:
             faits.update(_parcours_v39(c, faits))
+        if database.SCHEMA_VERSION >= 40:
+            faits.update(_parcours_v40(c))
     return faits
+
+
+def _parcours_v40(c) -> dict:
+    """Ce qu'une base v40 doit porter pour que la v41 ait de quoi se tromper (AUTH-15 : le
+    niveau de la base PROPRE à une ligne de membre). Les parcours d'avant posent des bases
+    ouvertes et protégées, des membres comptes et groupes, des responsables, des invités de
+    bac à sable ; celui-ci ajoute une base EN LECTURE — la seule position que personne ne
+    posait —, deux comptes et un groupe membres. Par les routes du code v40."""
+    if _VERSION < 40:
+        return {}
+    lue = _ok(c.post("/api/projets", headers=ADMIN,
+                     json={"nom": "Étude lue", "acces_membres": "lecture"}), 201)["id"]
+    for principal_, genre in (("sam", "utilisateur"), ("lecteurs", "groupe"),
+                              ("lea", "utilisateur")):
+        _ok(c.put(f"/api/projets/{lue}/membres", headers=ADMIN,
+                  json={"genre": genre, "principal": principal_, "role": "membre"}), 200)
+    return {"projet_base_en_lecture": lue}
 
 
 def _parcours_v30(c, principal: int, album_de_lea: int) -> dict:
@@ -871,6 +894,14 @@ def _vider_en_sql(base: Path, sortie: Path, version: int, sha: str, faits: dict)
         faits["actes_sur_tags"] = dict(conn.execute(
             "SELECT type, COUNT(*) FROM evenement WHERE cible_table = 'tags' "
             "GROUP BY type ORDER BY type").fetchall())
+    if version >= 40:
+        # Les lignes de membre et les positions des bases : ce que la v41 ne doit pas toucher.
+        faits["projet_acces_par_sorte"] = dict(conn.execute(
+            "SELECT role || ' · ' || genre, COUNT(*) FROM projet_acces GROUP BY 1 "
+            "ORDER BY 1").fetchall())
+        faits["bases_par_position"] = dict(conn.execute(
+            "SELECT COALESCE(acces_membres, 'protégée'), COUNT(*) FROM collection "
+            "WHERE base = 1 GROUP BY 1 ORDER BY 1").fetchall())
     if version >= 39:
         # Les grilles, par nature : ce que la v40 doit toutes identifier.
         faits["grilles_par_nature"] = dict(conn.execute(

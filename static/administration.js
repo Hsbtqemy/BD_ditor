@@ -1750,6 +1750,8 @@ async function pjBaseAppliquer() {
   if (!await pjLire()) return;
   pjRendreListe();
   pjBaseRedessiner(`input[name="pj-position-${p.id}"]:checked`);
+  // AUTH-15 — « par défaut (…) » dit la position : les lignes de « Qui y entre » la suivent.
+  if (PJ.membres) PJ.membres.rafraichir();
   pjMsg($("#pj-position-msg"), `La base « ${p.base.nom} » est désormais `
     + `${BDProjet.position(valeur).libelle} aux membres du projet.`);
 }

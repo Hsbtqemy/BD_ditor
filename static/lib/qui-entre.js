@@ -219,9 +219,15 @@
     return { enDeux: derives.length > 0, derives, explicites };
   }
 
-  /* Ce qu'une ligne dérivée est dans le projet, en clair. */
+  /* Ce qu'une ligne dérivée est dans le projet, en clair. Un membre de la base dit en plus
+     l'accès que SA ligne de membre y règle (AUTH-15, 2026-12-10) : « par défaut » quand elle
+     suit la position du projet, le niveau sinon — un membre « aucun accès » n'a pas de ligne
+     ici, le serveur ne la rend pas. */
+  const ACCES_DE_LIGNE = { defaut: "par défaut", lecture: "lecture", ecriture: "écriture" };
   function raison(a) {
-    return a.role === "responsable" ? "responsable du projet" : "membre du projet";
+    if (a.role === "responsable") return "responsable du projet";
+    const base = ACCES_DE_LIGNE[a.acces_base];
+    return base ? `membre · ${base}` : "membre du projet";
   }
 
   /* Le geste d'une ligne dérivée : elle ne se règle pas ici, ligne à ligne — ni sélecteur, ni
@@ -1028,6 +1034,6 @@
     return poignee;
   }
 
-  return { monter, noteAdmin, parGroupes, SEUIL_ETROIT,
+  return { monter, noteAdmin, parGroupes, raison, SEUIL_ETROIT,
            _suffixes: { prendre: prendreSuffixe, rendre: rendreSuffixe } };
 });

@@ -1472,6 +1472,53 @@ def test_nommer_un_responsable_puis_le_faire_sortir(page, seminaire):
 
 
 @pytest.mark.parametrize("live_server", [True], indirect=True)   # proxy déclaré
+def test_l_acces_d_une_ligne_a_la_base_se_regle_sur_sa_ligne(page, seminaire):
+    """AUTH-15 (Hugo, sur maquette, 2026-12-10) — la seconde liste d'une ligne de membre :
+    « par défaut (écriture) » d'abord, la position du projet entre parenthèses et en encre
+    discrète ; choisir « lecture » part avec le rôle que la ligne a déjà, et ce que le serveur
+    a enregistré se redessine en encre ordinaire. Une ligne de responsable ne se règle pas :
+    elle dit « propriétaire de la base ». La position changée plus bas dans la fiche se relit
+    dans la parenthèse, sans remonter la partie à la main."""
+    d = seminaire
+    _membre(d["base"], d["projet"], "lectrice")
+    _membre(d["base"], d["projet"], "proprio", role="responsable")
+    partie = _ouvrir_la_fiche(page, d)
+    base = partie.locator('.mp-ligne[data-principal="lectrice"] .mp-base')
+    expect(base).to_have_value("defaut")
+    expect(base).to_have_class(re.compile(r"\bmp-base-defaut\b"))
+    expect(base).to_have_attribute("aria-label", "Accès de lectrice à la base")
+    assert base.locator("option").all_inner_texts() == [
+        "par défaut (écriture)", "lecture", "écriture", "aucun accès"]
+    expect(partie.locator('.mp-ligne[data-principal="proprio"] .mp-base')).to_have_count(0)
+    expect(partie.locator('.mp-ligne[data-principal="proprio"] .mp-base-fixe')).to_have_text(
+        "propriétaire de la base")
+    expect(partie.locator(".mp-n-entres-ici")).to_have_text(
+        "Une ligne « Entrés ici » de la base s'ajoute à ce réglage.")
+
+    with page.expect_request(lambda r: r.method == "PUT"
+                             and r.url.endswith("/membres")) as partie_req:
+        base.select_option("lecture")
+    assert partie_req.value.post_data_json == {
+        "genre": "utilisateur", "principal": "lectrice", "role": "membre",
+        "acces_base": "lecture"}
+    # La classe ne tombe qu'au REDESSIN, d'après ce que le serveur a relu : c'est elle qu'on
+    # attend, la valeur valant « lecture » dès le clic.
+    expect(partie.locator('.mp-ligne[data-principal="lectrice"] .mp-base')).not_to_have_class(
+        re.compile(r"\bmp-base-defaut\b"))
+    lue = {m["principal"]: m["acces_base"]
+           for m in _api(d["base"], "GET", f"/api/projets/{d['projet']}/membres")}
+    assert lue == {"lectrice": "lecture", "proprio": "defaut"}
+
+    page.locator(f"#pj-position-{d['projet']}-2").check()          # protégée
+    page.locator("[data-pj-position-ok]").click()
+    expect(page.locator("#pj-position-msg")).to_contain_text("est désormais protégée")
+    expect(partie.locator('.mp-ligne[data-principal="lectrice"] .mp-base option').first) \
+        .to_have_text("par défaut (aucun accès)")
+    expect(partie.locator('.mp-ligne[data-principal="lectrice"] .mp-base')).to_have_value(
+        "lecture")
+
+
+@pytest.mark.parametrize("live_server", [True], indirect=True)   # proxy déclaré
 def test_renommer_et_supprimer_un_projet(page, seminaire):
     """Deux gestes de l'administrateur. Renommer : la requête porte le nom, et la bande du
     haut le dit aussitôt. Supprimer : refusé tant qu'une collection lui appartient — le 409

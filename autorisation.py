@@ -172,6 +172,44 @@ ROLES_PROJET = (MEMBRE, RESPONSABLE)
 # qui ne la précise pas — celle que l'écran présélectionnera.
 ACCES_MEMBRES = (ECRITURE, LECTURE)
 
+# AUTH-15 (Hugo, 2026-12-10) — le niveau de la base PROPRE à une ligne de membre
+# (`projet_acces.acces_base`). « par défaut » suit `acces_membres`, la position du projet —
+# c'est la valeur de toute ligne qui ne dit rien, stockée NULL ; les trois autres la
+# REMPLACENT pour cette ligne, « aucun » fermant la base sans faire sortir du projet. Sans
+# effet sur un responsable, propriétaire de la base quel que soit le réglage. Les valeurs
+# telles que l'API les reçoit et les rend, la première étant l'absence de réglage.
+ACCES_BASE_DEFAUT = "defaut"
+ACCES_BASE_AUCUN = "aucun"
+ACCES_BASE = (ACCES_BASE_DEFAUT, LECTURE, ECRITURE, ACCES_BASE_AUCUN)
+
+
+def niveau_de_ligne(acces_base: Optional[str], acces_membres: Optional[str]) -> Optional[str]:
+    """Le niveau qu'une LIGNE de membre ouvre dans la base : `LECTURE`, `ECRITURE`, ou `None`
+    (rien). `acces_base` est la valeur stockée (NULL = par défaut), `acces_membres` la
+    position du projet. Une valeur inconnue (base retouchée à la main) se dégrade en
+    lecture, la seule erreur qui ne s'aggrave pas — la règle de toute la dérivation."""
+    if acces_base is None or acces_base == ACCES_BASE_DEFAUT:
+        acces_base = acces_membres
+        if acces_base is None:
+            return None
+    if acces_base == ACCES_BASE_AUCUN:
+        return None
+    return ECRITURE if acces_base == ECRITURE else LECTURE
+
+
+def niveau_dans_la_base(lignes, acces_membres: Optional[str]) -> Optional[str]:
+    """Le niveau d'une PERSONNE dans la base de son projet, à partir des lignes de membre
+    par lesquelles elle en est : `[(genre, acces_base), …]`. AUTH-15 (Hugo, 2026-12-10) : la
+    ligne de son COMPTE prime, dans les deux sens — elle rend l'écriture que son groupe
+    ferme, et la retire quand son groupe écrit ; sans ligne à son login, la plus généreuse
+    de ses groupes, la règle des accès. Une règle NEUVE ici, où tout se cumule : elle ne
+    vaut que pour la base, et le rôle, lui, reste cumulé (`Portee.__init__`)."""
+    compte = [a for g, a in lignes if g == UTILISATEUR]
+    if compte:
+        return niveau_de_ligne(compte[0], acces_membres)
+    niveaux = {niveau_de_ligne(a, acces_membres) for _, a in lignes}
+    return ECRITURE if ECRITURE in niveaux else LECTURE if LECTURE in niveaux else None
+
 # Genres de principal. EXPLICITE plutôt que déduit : un login et un nom de groupe peuvent
 # être la même chaîne, et une ambiguïté silencieuse sur un contrôle d'accès n'est pas une
 # hypothèse qu'on se permet.
@@ -305,8 +343,9 @@ class Portee:
         self.projets_geres = frozenset(projets_geres)
         self.projets = frozenset(projets) | self.projets_geres
         # D10 (COL-3, tranche 3, Hugo, 2026-10-17) — la collection de BASE de chaque projet
-        # dont on est, `bases` : des triplets (projet, collection, `acces_membres`) lus par
-        # `bases_des_projets`. C'est la PREMIÈRE fois qu'être d'un projet ouvre une
+        # dont on est, `bases` : des triplets (projet, collection, niveau) lus par
+        # `bases_des_projets` — le niveau de CETTE personne comme membre, la position du
+        # projet sauf là où sa ligne de membre en dit une autre (AUTH-15). C'est la PREMIÈRE fois qu'être d'un projet ouvre une
         # collection — celle-là seule. DÉRIVÉE ici, avec les niveaux, et jamais recopiée
         # dans `collection_acces` : qui sort du projet sort de la collection, un responsable
         # rétrogradé cesse d'en être propriétaire, sans qu'aucune ligne soit à retirer.
@@ -1452,11 +1491,17 @@ def projets_du_principal(conn: sqlite3.Connection, login: str,
     return frozenset(par_role[MEMBRE]), frozenset(par_role[RESPONSABLE])
 
 
-def bases_des_projets(conn: sqlite3.Connection, projets) -> tuple:
-    """((projet, collection, acces_membres), …) — la collection de BASE de chacun de ces
-    projets (D10), et la position que le projet a choisie pour ses membres. Une requête, sur
-    le patron des deux du dessus, et pour la même raison. `Portee.__init__` en tire les
-    droits ; cette fonction n'en décide aucun.
+def bases_des_projets(conn: sqlite3.Connection, projets, login: str,
+                       noms_groupes) -> tuple:
+    """((projet, collection, niveau), …) — la collection de BASE de chacun de ces projets
+    (D10), et le niveau qu'elle ouvre à CETTE personne comme membre : `ECRITURE`, `LECTURE`
+    ou `None` (rien). Le niveau se lit sur les lignes de membre par lesquelles elle en est
+    (son login, ses groupes) : la position du projet (`acces_membres`), sauf là où une ligne
+    en dit une autre — et la ligne de son compte prime (AUTH-15, `niveau_dans_la_base`). Deux
+    requêtes, sur le patron des fonctions du dessus, et pour la même raison. `Portee.__init__`
+    en tire les droits (le responsable, propriétaire quel que soit ce niveau, y compris) ;
+    cette fonction n'en décide aucun. `login` et `noms_groupes` sont OBLIGATOIRES : sans
+    eux, aucune ligne ne serait lue et la base se fermerait à tous les membres, en silence.
 
     Le drapeau `base` est la seule désignation : une collection du projet qui ne le porte
     pas n'est jamais lue ici, et c'est ce qui borne la dérivation à UNE collection par
@@ -1464,7 +1509,17 @@ def bases_des_projets(conn: sqlite3.Connection, projets) -> tuple:
     if not projets:
         return ()
     ids = sorted(projets)
-    return tuple((r[0], r[1], r[2]) for r in conn.execute(
+    lignes: dict = {}
+    principaux = [(UTILISATEUR, login)] + [(GROUPE, g) for g in noms_groupes]
+    conditions = " OR ".join("(genre = ? AND principal = ?)" for _ in principaux)
+    params = [v for paire in principaux for v in paire]
+    for pid, genre, acces in conn.execute(
+            f"SELECT projet_id, genre, acces_base FROM projet_acces "
+            f"WHERE projet_id IN ({', '.join('?' * len(ids))}) AND ({conditions})",
+            [*ids, *params]):
+        lignes.setdefault(pid, []).append((genre, acces))
+    return tuple((r[0], r[1], niveau_dans_la_base(lignes.get(r[0], ()), r[2]))
+                 for r in conn.execute(
         f"SELECT {sql_projet_de('c')}, c.id, c.acces_membres FROM collection c "
         f"WHERE c.base = 1 AND {sql_projet_de('c')} IN ({', '.join('?' * len(ids))})",
         ids))
@@ -1541,14 +1596,20 @@ def acces_derives(conn: sqlite3.Connection, collection_id: int) -> list[dict]:
 
     La règle est CELLE de `Portee.__init__`, écrite ici à côté d'elle pour ne pas en vivre
     une seconde ailleurs : un responsable du projet est propriétaire de la base, quelle que
-    soit la position ; un membre y entre au niveau `acces_membres` — `None`, la base
-    protégée, ne lui ouvre rien, et un niveau inconnu se dégrade en lecture. Le droit
-    d'exporter suit les niveaux : d'office pour le propriétaire, jamais pour un membre (la
-    dérivation ne pose aucune case).
+    soit la position ; un membre y entre au niveau de SA ligne (`niveau_de_ligne` : la
+    position `acces_membres`, sauf réglage propre, AUTH-15) — rien, la base protégée ou
+    « aucun », ne lui ouvre rien et la ligne n'est pas dite, et un niveau inconnu se dégrade
+    en lecture. Le droit d'exporter suit les niveaux : d'office pour le propriétaire, jamais
+    pour un membre (la dérivation ne pose aucune case).
+
+    Ce que la fonction dit LIGNE par ligne et non personne par personne : la primauté du
+    compte sur ses groupes (`niveau_dans_la_base`) ne s'y lit pas — la ligne d'un groupe dit
+    ce qu'elle ouvre à ses membres, et celle d'un compte ce qu'elle lui ouvre.
 
     Une lecture et non une décision : ce que la personne qui frappe peut faire reste à
     `Portee`. Chaque ligne : `genre`, `principal`, `niveau`, `exporter`, `role` (le rôle
-    dans le projet), dans l'ordre responsables d'abord."""
+    dans le projet), et, pour un membre de la base, `acces_base` (son réglage propre,
+    `"defaut"` s'il suit le projet), dans l'ordre responsables d'abord."""
     r = conn.execute(f"SELECT {sql_projet_de('c')} AS projet_id, c.base, c.acces_membres, "
                      f"{sql_est_isole(sql_projet_de('c'))} AS isole "
                      "FROM collection c WHERE c.id = ?", (collection_id,)).fetchone()
@@ -1562,22 +1623,21 @@ def acces_derives(conn: sqlite3.Connection, collection_id: int) -> list[dict]:
                 for m in conn.execute(
                     "SELECT genre, principal FROM projet_acces WHERE projet_id = ? "
                     "AND role = ? ORDER BY genre, principal", (r["projet_id"], RESPONSABLE))]
-    niveau_membre = (None if r["acces_membres"] is None
-                     else ECRITURE if r["acces_membres"] == ECRITURE else LECTURE)
     lignes = []
     for m in conn.execute(
-            "SELECT genre, principal, role FROM projet_acces WHERE projet_id = ? "
+            "SELECT genre, principal, role, acces_base FROM projet_acces WHERE projet_id = ? "
             "ORDER BY CASE role WHEN ? THEN 0 ELSE 1 END, genre, principal",
             (r["projet_id"], RESPONSABLE)):
+        ligne = {"genre": m["genre"], "principal": m["principal"]}
         if m["role"] == RESPONSABLE:
-            niveau = PROPRIETAIRE
-        elif niveau_membre is None:
-            continue
+            ligne.update(niveau=PROPRIETAIRE, exporter=True, role=RESPONSABLE)
         else:
-            niveau = niveau_membre
-        lignes.append({"genre": m["genre"], "principal": m["principal"], "niveau": niveau,
-                       "exporter": niveau == PROPRIETAIRE,
-                       "role": RESPONSABLE if m["role"] == RESPONSABLE else MEMBRE})
+            niveau = niveau_de_ligne(m["acces_base"], r["acces_membres"])
+            if niveau is None:
+                continue
+            ligne.update(niveau=niveau, exporter=False, role=MEMBRE,
+                         acces_base=m["acces_base"] or ACCES_BASE_DEFAUT)
+        lignes.append(ligne)
     return lignes
 
 
@@ -1614,7 +1674,7 @@ def _portee_d_administrateur(conn: sqlite3.Connection, login: str,
         s & cols_bacs for s in collections_du_principal(conn, login, noms_groupes))
     projets, projets_geres = (
         s & projets_bacs for s in projets_du_principal(conn, login, noms_groupes))
-    bases = bases_des_projets(conn, projets | projets_geres)
+    bases = bases_des_projets(conn, projets | projets_geres, login, noms_groupes)
     bacs, a_soi, cols_bac = bacs_du_principal(
         conn, login, projets | projets_geres,
         lecture | ecriture | propriete | {b[1] for b in bases})
@@ -1643,7 +1703,7 @@ def resoudre(conn: sqlite3.Connection, request) -> Portee:
     # une portée totale est de tous les projets, une portée vide d'aucun. L'administrateur
     # lit les siens depuis COL-4, restreints aux bacs à sable (`_portee_d_administrateur`).
     projets, projets_geres = projets_du_principal(conn, login, noms_groupes)
-    bases = bases_des_projets(conn, projets | projets_geres)
+    bases = bases_des_projets(conn, projets | projets_geres, login, noms_groupes)
     bacs, a_soi, cols_bac = bacs_du_principal(
         conn, login, projets | projets_geres,
         lecture | ecriture | propriete | {b[1] for b in bases})

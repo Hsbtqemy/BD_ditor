@@ -119,6 +119,17 @@ test("un suffixe rendu par celui qui le tient redevient libre", () => {
   assert.equal(b.prendre(107, b.naitre()), "107");
 });
 
+/* AUTH-15 — une ligne « Par le projet » d'un membre dit l'accès que SA ligne règle. */
+test("un membre de la base se lit « membre · par défaut » ou au niveau de sa ligne", () => {
+  const Q = require("../../static/lib/qui-entre.js");
+  assert.equal(Q.raison({ role: "membre", acces_base: "defaut" }), "membre · par défaut");
+  assert.equal(Q.raison({ role: "membre", acces_base: "lecture" }), "membre · lecture");
+  assert.equal(Q.raison({ role: "membre", acces_base: "ecriture" }), "membre · écriture");
+  // Une ligne sans réglage lu (un serveur d'avant) garde les mots d'avant.
+  assert.equal(Q.raison({ role: "membre" }), "membre du projet");
+  assert.equal(Q.raison({ role: "responsable", acces_base: "defaut" }), "responsable du projet");
+});
+
 /* COL-3, écran de la 3a — « Qui entre » d'une collection de BASE en deux groupes (Hugo, sur
    maquette, 2026-10-17) ; hors d'une base, deux groupes aussi dès que le projet y tient une
    lecture (UX-20, Hugo, sur maquette, 2026-11-03), sans un responsable déjà entré ici. */

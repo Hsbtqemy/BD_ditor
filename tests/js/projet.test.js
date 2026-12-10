@@ -207,6 +207,24 @@ test("le premier rôle est celui qu'on reçoit en entrant", () => {
   assert.ok(Number.isInteger(LONGUEUR_NOM) && LONGUEUR_NOM > 0);
 });
 
+/* AUTH-15 — l'accès à la base que règle une ligne de membre. */
+test("l'accès à la base d'une ligne : « par défaut » d'abord, et la position entre parenthèses", () => {
+  const { ACCES_BASE, libelleAccesBase, estResponsable } = require("../../static/lib/projet.js");
+  // « par défaut » en tête : c'est ce que reçoit une ligne neuve, et la liste le présélectionne.
+  assert.deepEqual(ACCES_BASE.map((a) => a.valeur), ["defaut", "lecture", "ecriture", "aucun"]);
+  assert.equal(libelleAccesBase("defaut", "ecriture"), "par défaut (écriture)");
+  assert.equal(libelleAccesBase("defaut", "lecture"), "par défaut (lecture)");
+  // Une base protégée : le défaut n'ouvre rien, et le dit.
+  assert.equal(libelleAccesBase("defaut", null), "par défaut (aucun accès)");
+  // Position inconnue (non lue) : le libellé seul, sans parenthèse inventée.
+  assert.equal(libelleAccesBase("defaut", undefined), "par défaut");
+  // Une valeur réglée ne dépend pas de la position.
+  assert.equal(libelleAccesBase("lecture", "ecriture"), "lecture");
+  assert.equal(libelleAccesBase("aucun", "ecriture"), "aucun accès");
+  assert.equal(estResponsable(ROLES[ROLES.length - 1]), true);
+  assert.equal(estResponsable(ROLES[0]), false);
+});
+
 /* COL-3, écran de la 3a — ce que la base ouvre aux membres. */
 test("trois positions, « ouverte » d'abord, la protégée vaut null", () => {
   const P = require("../../static/lib/projet.js");

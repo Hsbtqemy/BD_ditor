@@ -27,6 +27,7 @@ import database
 import migration_v38
 import migration_v39
 import migration_v40
+import migration_v41
 import main
 
 BASE_V36 = Path(__file__).resolve().parent / "bases" / "v36-53d258e.sql"
@@ -89,7 +90,8 @@ def _etat(db, *, sans=frozenset()):
             continue
         lignes[t] = sorted(json.dumps({k: v for k, v in r.items()
                                        if not (t == "regions" and k == "nom")
-                                       and k not in migration_v38.COLONNES_V38.get(t, ())},
+                                       and k not in migration_v38.COLONNES_V38.get(t, ())
+                                       and k not in migration_v41.COLONNES_V41.get(t, ())},
                                       sort_keys=True, ensure_ascii=False)
                            for r in _sql(db, f'SELECT * FROM "{t}"'))
     return {

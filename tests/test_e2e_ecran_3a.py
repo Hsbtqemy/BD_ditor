@@ -363,6 +363,11 @@ def test_qui_entre_dans_la_base_en_deux_groupes_dans_l_administration(page, deco
     # `rui`, `mia`, `ana` et `sam` (entrés pour leurs accès de collection), et `eva`.
     with _client(d["base"]) as c:
         du_projet(c, d["base_id"], "utilisateur", "eva", headers=ADMIN)
+        # AUTH-15 — `mia` a sa ligne réglée à part : elle se lit à son niveau propre.
+        r = c.put(f"/api/projets/{d['projet']}/membres", headers=ADMIN, json={
+            "genre": "utilisateur", "principal": "mia", "role": "membre",
+            "acces_base": "lecture"})
+        assert r.status_code == 200, r.text
     qui = _qui_entre_admin(page, d)
     titres = qui.locator("tr.qe-groupe-ligne th")
     expect(titres).to_have_text(["Par le projet · 5", "Entrés ici · 0"])
@@ -373,6 +378,11 @@ def test_qui_entre_dans_la_base_en_deux_groupes_dans_l_administration(page, deco
     regler = derives.first.locator("a.qe-regler")
     expect(regler).to_have_attribute("href", f"/administration?vue=projets&projet={d['projet']}")
     expect(derives.filter(has_text="rui")).to_contain_text("responsable du projet")
+    expect(derives.filter(has_text="eva").locator(".qe-raison")).to_have_text(
+        "membre · par défaut")
+    expect(derives.filter(has_text="mia").locator(".qe-raison")).to_have_text(
+        "membre · lecture")
+    expect(derives.filter(has_text="mia").locator(".qe-derive-actes")).to_have_text("lire")
     expect(qui).to_contain_text("Personne encore")
     qui.locator(".qe-choix").select_option("utilisateur:eva")
     qui.locator(".qe-faire-entrer").click()
@@ -393,6 +403,9 @@ def test_qui_entre_dans_la_base_en_deux_groupes_dans_la_bibliotheque(page, decor
     expect(item.locator("tr.qe-groupe-ligne th")).to_have_text(
         ["Par le projet · 4", "Entrés ici · 0"])     # rui, mia, ana, sam (F2)
     expect(item.locator("tr.qe-derive input")).to_have_count(0)
+    # AUTH-15 — un membre qui suit le projet se lit « par défaut », dans ce montage aussi.
+    expect(item.locator("tr.qe-derive", has_text="mia").locator(".qe-raison")).to_have_text(
+        "membre · par défaut")
     # UX-20 (Hugo, sur maquette, 2026-11-03) — une collection ordinaire se lit AUSSI en deux
     # groupes : `rui`, responsable du projet, lit « Lot A » sans y être entré (F1). `ana`, qui
     # la possède sans gérer le projet, lit « se règle dans le projet », sans lien.

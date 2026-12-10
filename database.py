@@ -19,7 +19,7 @@ from config import DB_PATH, STATUTS, TYPES_LOCUTEUR, TYPES_PRESENCE, TYPES_REGIO
 
 # Version du schéma — incrémenter et ajouter une étape dans `_migrate()` à
 # chaque changement structurel.
-SCHEMA_VERSION = 40
+SCHEMA_VERSION = 41
 
 # NLP-2 (v28) — ce que l'annotateur a VU en corrigeant : le modèle, et sa proposition.
 # Une seule liste, lue par la migration ET par le ré-ancrage : celui-ci réinsère ses
@@ -487,6 +487,13 @@ CREATE TABLE IF NOT EXISTS projet_acces (
     principal      TEXT NOT NULL,       -- login, ou nom de groupe Remote-Groups
     role           TEXT NOT NULL,       -- 'membre' | 'responsable'
     date_creation  TEXT DEFAULT (datetime('now')),
+    acces_base     TEXT,
+    -- v41 (AUTH-15, Hugo, 2026-12-10) — `acces_base` : le niveau de la collection de BASE
+    -- propre à cette ligne. NULL = « par défaut », la position du projet
+    -- (`collection.acces_membres`) ; 'lecture', 'ecriture' ou 'aucun' la remplacent pour
+    -- cette ligne. Sans `CHECK`, pour la raison écrite sur `utilisateur.nature` : la liste
+    -- vit dans `autorisation.ACCES_BASE`. Sans effet sur un responsable, propriétaire de la
+    -- base quel que soit le réglage. Commentaire SOUS la colonne : c'est la dernière.
     PRIMARY KEY (projet_id, genre, principal)
 );
 -- « De quels projets est CE principal » se demande à chaque requête, comme pour les accès.
@@ -1786,6 +1793,12 @@ def _migrate(conn: sqlite3.Connection) -> None:
     if "projet" in _tables and "membres_creent_collections" not in _cols("projet"):
         conn.execute("ALTER TABLE projet ADD COLUMN membres_creent_collections "
                      "INTEGER NOT NULL DEFAULT 0")
+    # v40 → v41 (AUTH-15, Hugo, 2026-12-10) : le niveau de la base propre à une ligne de
+    # membre. Par PRÉSENCE, NULL — « par défaut » — pour tout l'existant : rien ne s'ouvre
+    # ni ne se ferme au déploiement, chaque ligne suivant la position de son projet comme
+    # avant.
+    if "projet_acces" in _tables and "acces_base" not in _cols("projet_acces"):
+        conn.execute("ALTER TABLE projet_acces ADD COLUMN acces_base TEXT")
     # … et la marque de naissance d'un personnage (NULL : le registre, tout l'existant).
     if "personnages" in _tables and "bac_a_sable_id" not in _cols("personnages"):
         conn.execute("ALTER TABLE personnages ADD COLUMN bac_a_sable_id INTEGER")

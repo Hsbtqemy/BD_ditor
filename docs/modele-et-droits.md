@@ -174,9 +174,20 @@ pas, et ne change pas de projet : elle part avec lui, s'il est supprimé vide.
   seuls, et qui ils font entrer par *Qui entre*). Ce choix se fait à la création du projet
   et se change ensuite par qui règle le projet ; le resserrer n'efface aucun travail —
   ceux qui ne la voient plus ne voient plus ce qu'ils y ont fait, qui reste.
+- **Chaque membre peut avoir son propre accès à la base** (depuis le 2026-12-10). Dans
+  *Qui y entre* d'un projet, une seconde liste, à côté du rôle, règle ce que CETTE ligne
+  ouvre dans la base : *par défaut* — le choix du projet, rappelé entre parenthèses —,
+  *lecture*, *écriture* ou *aucun accès*. Un stagiaire lit une base ouverte, une
+  collaboratrice écrit dans une base en lecture, sans toucher au choix du projet. La ligne
+  d'un **compte** l'emporte sur celles de ses groupes, qu'elle ouvre davantage ou moins ;
+  sans ligne à son nom, le plus généreux de ses groupes compte. *Aucun accès* ferme la base
+  seule : la personne reste du projet, et ses autres accès restent. Un accès donné dans
+  *Entrés ici* s'y ajoute. Ce réglage n'existe pas dans un bac à sable, où l'on invite ou
+  retire. Le responsable, lui, est toujours propriétaire de la base.
 - **Ces accès se voient là où l'on regarde qui entre.** *Qui entre* d'une collection de
   base se lit en deux groupes : *Par le projet* — ses responsables, propriétaires, et ses
-  membres selon le choix du projet —, puis *Entrés ici*, ceux qu'on y a fait entrer à la
+  membres selon le choix du projet ou celui de leur ligne (« membre · par défaut »,
+  « membre · lecture ») —, puis *Entrés ici*, ceux qu'on y a fait entrer à la
   main. Les premiers ne se règlent pas ligne à ligne : *Régler dans le projet ↗* mène à la
   fiche du projet. Toute autre collection du projet se lit de même dès qu'un responsable la
   lit sans y être entré : *Par le projet* dit sa lecture, qui vient de son rôle. Sur la
@@ -668,9 +679,9 @@ Un projet (§2) a deux **rôles**, et l'instance deux **pouvoirs** qui ne se con
 | **Effacer** sans rien demander un album du projet — supprimer définitivement, une planche comprise, repartir de zéro — sauf supprimer la dernière copie d'un document ou l'une de ses planches (§2, *Le fonds*) | — | ✅ (il lit toutes les collections du projet) | ✅ |
 | **Retirer du projet** un album : il quitte toutes les collections du projet, gardé au fonds avec son travail | — | ✅ | ✅ |
 | **Consentir** à ce qu'un autre projet parte du travail de celui-ci, et choisir la copie — parmi celles qu'on lit | — | ✅ | ✅ |
-| Lire ou annoter la **collection de base** du projet | selon le choix du projet (écriture, lecture, ou rien) | ✅ (propriétaire) | ✅ |
+| Lire ou annoter la **collection de base** du projet | selon le choix du projet (écriture, lecture, ou rien), ou celui de sa ligne de membre | ✅ (propriétaire) | ✅ |
 | Lire ou annoter une **autre** collection du projet | par un accès de collection | par un accès de collection | ✅ |
-| **Régler** ce que les membres peuvent dans la collection de base | — | ✅ | ✅ |
+| **Régler** ce que les membres peuvent dans la collection de base, pour tous ou ligne par ligne | — | ✅ | ✅ |
 | Voir **qui est** du projet | — | ✅ | ✅ |
 | **Faire entrer**, faire sortir, nommer un autre responsable | — | ✅ | ✅ |
 | Lire la **justification** du projet | — | ✅ | ✅ |

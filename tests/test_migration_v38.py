@@ -25,6 +25,7 @@ import database
 import main
 import migration_v39
 import migration_v40
+import migration_v41
 
 BASE_V37 = Path(__file__).resolve().parent / "bases" / "v37-f6f53ed.sql"
 # Toutes les tables qui portent des lignes, sauf celles que la v38 change : écrites ICI À LA
@@ -103,7 +104,7 @@ def _membres(db):
 
 def _lignes(db, t, sans=()):
     sans = (*sans, *migration_v39.COLONNES_V39.get(t, ()),
-            *migration_v40.COLONNES_V40.get(t, ()))
+            *migration_v40.COLONNES_V40.get(t, ()), *migration_v41.COLONNES_V41.get(t, ()))
     return sorted(json.dumps({k: v for k, v in r.items() if k not in sans}, sort_keys=True,
                              ensure_ascii=False) for r in _sql(db, f'SELECT * FROM "{t}"'))
 
@@ -256,6 +257,15 @@ def test_ce_que_la_migration_ouvre_se_lit_sur_une_portee_resolue(vraie_v37, monk
         finally:
             conn.close()
 
+    # Le code d'aujourd'hui lit `projet_acces.acces_base` (v41, AUTH-15) : la colonne est
+    # posée d'abord, vide — « par défaut », ce que la v41 pose —, pour qu'il résolve une
+    # portée sur la base d'avant. La migration la trouve là, par présence.
+    conn = database.get_connection()
+    try:
+        conn.execute("ALTER TABLE projet_acces ADD COLUMN acces_base TEXT")
+        conn.commit()
+    finally:
+        conn.close()
     avant = {(g, p): portee(g, p) for _, g, p in hors}
     database.init_db()
     ouvert = []

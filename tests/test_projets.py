@@ -774,12 +774,17 @@ def test_les_gestes_sur_les_membres_sont_traces_et_ne_s_annulent_pas(client, db_
 
     assert [(e["type"], e["cible_id"], json.loads(e["avant"] or "null"),
              json.loads(e["apres"] or "null")) for e in _evenements(db_path, "projet_acces")] == [
+        # L'accès à la base que la ligne règle (AUTH-15) : « par défaut », jamais changé ici.
         ("lien", pid, None,
-         {"genre": "utilisateur", "principal": "alice", "role": "membre"}),
-        ("lien", pid, {"genre": "utilisateur", "principal": "alice", "role": "membre"},
-         {"genre": "utilisateur", "principal": "alice", "role": "responsable"}),
+         {"genre": "utilisateur", "principal": "alice", "role": "membre",
+          "acces_base": "defaut"}),
+        ("lien", pid, {"genre": "utilisateur", "principal": "alice", "role": "membre",
+                       "acces_base": "defaut"},
+         {"genre": "utilisateur", "principal": "alice", "role": "responsable",
+          "acces_base": "defaut"}),
         ("lien", pid, None,
-         {"genre": "utilisateur", "principal": "bob", "role": "responsable"}),
+         {"genre": "utilisateur", "principal": "bob", "role": "responsable",
+          "acces_base": "defaut"}),
         ("delien", pid, {"genre": "utilisateur", "principal": "alice", "role": "responsable"},
          None)]
     creations = [e for e in _evenements(db_path, "projet") if e["type"] == "creation"]

@@ -181,6 +181,17 @@ def test_toute_collection_lue_a_son_projet_parmi_ceux_qu_on_peut_nommer(client, 
     assert [x["nom"] for x in client.get("/api/collections", headers=carol).json()] == ["Étude"]
 
 
+def test_l_acces_a_la_base_d_une_ligne_est_celui_du_serveur_et_dans_le_meme_ordre():
+    """AUTH-15 : la seconde liste d'une ligne de « Qui y entre » propose les valeurs que le
+    serveur accepte pour `acces_base` (`autorisation.ACCES_BASE`), dans son ordre — la
+    première, « par défaut », étant l'absence de réglage, la valeur d'une ligne neuve."""
+    m = re.search(r"const ACCES_BASE = \[(.*?)\];", _source(), re.S)
+    assert m, "ACCES_BASE introuvable dans static/lib/projet.js"
+    valeurs = re.findall(r'valeur: "([^"]*)"', m.group(1))
+    assert valeurs == list(autorisation.ACCES_BASE), valeurs
+    assert valeurs[0] == autorisation.ACCES_BASE_DEFAUT
+
+
 def test_les_positions_de_la_base_sont_celles_du_serveur_et_dans_le_meme_ordre():
     """COL-3, écran de la 3a : « Ce que la base ouvre aux membres » propose les niveaux que
     le serveur accepte pour `acces_membres` (`autorisation.ACCES_MEMBRES`), puis la base

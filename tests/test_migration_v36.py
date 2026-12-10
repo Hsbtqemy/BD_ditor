@@ -26,6 +26,7 @@ import pytest
 
 import database
 import migration_v38
+import migration_v41
 import migration_v39
 import main
 from conftest import ADMIN
@@ -94,7 +95,8 @@ def _etat(db):
                                                 and k == "recopiee")
                                        and not (t == "regions" and k == "nom")
                                        # La v38 (COL-3, tranche 3c) : deux colonnes.
-                                       and k not in migration_v38.COLONNES_V38.get(t, ())},
+                                       and k not in migration_v38.COLONNES_V38.get(t, ())
+                                       and k not in migration_v41.COLONNES_V41.get(t, ())},
                                       sort_keys=True, ensure_ascii=False)
                            for r in _sql(db, f'SELECT * FROM "{t}"'))
     return {

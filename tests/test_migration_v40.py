@@ -26,6 +26,7 @@ import autorisation
 import database
 import main
 import migration_v40
+import migration_v41
 
 BASE_V39 = Path(__file__).resolve().parent / "bases" / "v39-2cd0d01.sql"
 # Écrites ICI À LA MAIN : le test qui tirerait son attendu de la constante qu'il éprouve en
@@ -82,7 +83,8 @@ def _tables(db):
 
 
 def _lignes(db, t):
-    return sorted(json.dumps(migration_v40.sans_la_v40(t, r), sort_keys=True,
+    return sorted(json.dumps(migration_v41.sans_la_v41(t, migration_v40.sans_la_v40(t, r)),
+                             sort_keys=True,
                              ensure_ascii=False) for r in _sql(db, f'SELECT * FROM "{t}"'))
 
 
@@ -115,8 +117,8 @@ def test_une_vraie_base_v39_migre_sans_rien_perdre(vraie_v39):
 
     database.init_db()
 
-    assert _sql(vraie_v39, "PRAGMA user_version")[0]["user_version"] == 40
-    assert database.SCHEMA_VERSION == 40
+    assert _sql(vraie_v39, "PRAGMA user_version")[0]["user_version"] == database.SCHEMA_VERSION
+    assert database.SCHEMA_VERSION >= 40
     # 1. Les quatre colonnes, à la suite de celles d'avant.
     cols = [c["name"] for c in _sql(vraie_v39, "PRAGMA table_info(grille)")]
     assert cols[-4:] == COLONNES_NEUVES
@@ -182,7 +184,7 @@ def test_une_panne_entre_les_colonnes_et_les_identifiants_ne_les_perd_pas(vraie_
     assert set(COLONNES_NEUVES) <= {c["name"] for c in _sql(vraie_v39,
                                                             "PRAGMA table_info(grille)")}
     database.init_db()
-    assert _sql(vraie_v39, "PRAGMA user_version")[0]["user_version"] == 40
+    assert _sql(vraie_v39, "PRAGMA user_version")[0]["user_version"] == database.SCHEMA_VERSION
     assert _sql(vraie_v39, "SELECT COUNT(*) AS n FROM grille "
                            "WHERE identifiant IS NULL")[0]["n"] == 0
 

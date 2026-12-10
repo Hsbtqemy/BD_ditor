@@ -227,9 +227,13 @@ def _membres_de(conn, projet_id: int, *, sans_signal: bool = False) -> list[dict
     départage. `None` pour un groupe, jamais `False` — l'application ne sait d'un groupe
     que ce que le portail transmet pour la personne qui frappe."""
     lignes = _rows(conn.execute(
-        "SELECT genre, principal, role, date_creation FROM projet_acces "
+        "SELECT genre, principal, role, date_creation, acces_base FROM projet_acces "
         "WHERE projet_id = ? ORDER BY CASE role WHEN ? THEN 0 ELSE 1 END, genre, principal",
         (projet_id, autorisation.RESPONSABLE)))
+    for m in lignes:
+        # AUTH-15 — le niveau de la base propre à la ligne, dans les mots de l'API : NULL se
+        # rend « defaut ». Sans effet sur un responsable ; l'écran ne l'offre pas.
+        m["acces_base"] = m["acces_base"] or autorisation.ACCES_BASE_DEFAUT
     logins = sorted({m["principal"] for m in lignes
                      if m["genre"] == autorisation.UTILISATEUR})
     connus = set()
@@ -494,7 +498,12 @@ def poser_membre(projet_id: int, payload: MembreIn,
     ELLE N'OUVRE QU'UNE COLLECTION : la base du projet (D10), où le membre entre au niveau
     que le projet a choisi, et dont le responsable est propriétaire — par dérivation, sans
     ligne d'accès écrite. Être du projet permet aussi d'y créer une collection ; lire l'une
-    des autres se règle dans son « Qui entre »."""
+    des autres se règle dans son « Qui entre ».
+
+    AUTH-15 (Hugo, 2026-12-10) — `acces_base` règle le niveau de la base PROPRE à cette
+    ligne : « defaut » (la position du projet), « lecture », « ecriture » ou « aucun », qui
+    ferme la base sans faire sortir du projet. Omis, il ne change pas. Le geste s'écrit au
+    journal avec le rôle, et ne s'annule pas. Pas dans un bac à sable : 422 nommé."""
     _get_projet(conn, portee, projet_id, gerer=True)
     _refuser_le_jeu(conn, projet_id=projet_id)            # COL-4 : personne n'en est
     proprietaire = _exiger_le_proprietaire(conn, portee, projet_id)
@@ -506,10 +515,15 @@ def poser_membre(projet_id: int, payload: MembreIn,
     principal = (payload.principal or "").strip()
     if not principal:
         raise HTTPException(422, "Le principal (login ou nom de groupe) est requis.")
+    if payload.acces_base is not None and payload.acces_base not in autorisation.ACCES_BASE:
+        raise HTTPException(
+            422, f"Accès à la base invalide : {payload.acces_base} "
+                 f"({' | '.join(autorisation.ACCES_BASE)}).")
     if proprietaire is not None:
         _inviter_dans_un_bac(proprietaire, payload, principal)
     avant = conn.execute(
-        "SELECT role FROM projet_acces WHERE projet_id = ? AND genre = ? AND principal = ?",
+        "SELECT role, acces_base FROM projet_acces "
+        "WHERE projet_id = ? AND genre = ? AND principal = ?",
         (projet_id, payload.genre, principal)).fetchone()
     # Un projet peut NAÎTRE sans responsable ; il ne PERD pas son dernier par ce geste.
     # Sans ce refus, un responsable se rétrograderait seul et laisserait un projet que
@@ -519,17 +533,26 @@ def poser_membre(projet_id: int, payload: MembreIn,
             and _compte_responsables(conn, projet_id) == 1):
         raise HTTPException(409, "C'est le dernier responsable de ce projet : "
                                  "désignez-en un autre avant de le rétrograder.")
+    # AUTH-15 — omis, le réglage d'une ligne qui existe ne bouge pas ; « defaut » s'écrit NULL.
+    if payload.acces_base is None:
+        acces = avant["acces_base"] if avant else None
+    else:
+        acces = (None if payload.acces_base == autorisation.ACCES_BASE_DEFAUT
+                 else payload.acces_base)
     conn.execute(
-        "INSERT INTO projet_acces (projet_id, genre, principal, role) VALUES (?, ?, ?, ?) "
-        "ON CONFLICT(projet_id, genre, principal) DO UPDATE SET role = excluded.role",
-        (projet_id, payload.genre, principal, payload.role))
+        "INSERT INTO projet_acces (projet_id, genre, principal, role, acces_base) "
+        "VALUES (?, ?, ?, ?, ?) ON CONFLICT(projet_id, genre, principal) "
+        "DO UPDATE SET role = excluded.role, acces_base = excluded.acces_base",
+        (projet_id, payload.genre, principal, payload.role, acces))
     # Qui a fait entrer qui, et quand — non annulable : `projet_acces` n'est pas dans la
     # liste blanche de l'annulation. `cible_id` est le PROJET, la table n'ayant pas d'id.
+    defaut = autorisation.ACCES_BASE_DEFAUT
     journal.journaliser(conn, "lien", "projet_acces", projet_id,
                         avant={"genre": payload.genre, "principal": principal,
-                               "role": avant["role"]} if avant else None,
+                               "role": avant["role"],
+                               "acces_base": avant["acces_base"] or defaut} if avant else None,
                         apres={"genre": payload.genre, "principal": principal,
-                               "role": payload.role})
+                               "role": payload.role, "acces_base": acces or defaut})
     conn.commit()
     return _membres_de(conn, projet_id, sans_signal=proprietaire is not None)
 
@@ -549,6 +572,12 @@ def _inviter_dans_un_bac(proprietaire: str, payload, principal: str) -> None:
     if payload.role != autorisation.MEMBRE:
         raise HTTPException(409, "Dans un bac à sable, on invite au rôle de membre : son "
                                  "propriétaire en reste le seul responsable.")
+    # AUTH-15 (Hugo, 2026-12-10) — un bac à sable ne règle pas l'accès à sa base ligne par
+    # ligne : on y invite, on retire. Une forme de requête que l'écran n'envoie pas, d'où un
+    # 422 et non un 409.
+    if payload.acces_base not in (None, autorisation.ACCES_BASE_DEFAUT):
+        raise HTTPException(422, "Dans un bac à sable, l'accès à la base ne se règle pas "
+                                 "ligne par ligne : on y invite, ou on retire.")
 
 
 @router.delete("/api/projets/{projet_id}/membres/{genre}/{principal}", status_code=204)

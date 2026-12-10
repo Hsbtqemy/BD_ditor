@@ -4131,7 +4131,17 @@ fieldset.fm-q { border: 0; padding: 0; margin: 1rem 0 0; min-width: 0; }
 .mp-qui { flex: 1 1 12rem; font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
 .mp-signal { font-size: .82rem; }
 .mp-marque { color: var(--accent-amber); font-weight: 600; }
-.mp-role, .mp-choix { max-width: 100%; min-width: 0; }
+.mp-role, .mp-choix, .mp-base { max-width: 100%; min-width: 0; }
+/* AUTH-15 — « par défaut (…) » en encre discrète, une valeur choisie en encre normale : les
+   exceptions ressortent sans pastille. Les options gardent l'encre du texte. */
+.mp-base.mp-base-defaut { color: var(--text-muted); }
+/* Sur le fond des champs et non sur celui que le navigateur donne à une liste : en thème
+   sombre, celui de Chromium (#3b3b3b) tient l'encre discrète à 4,43:1, sous le seuil ; sur
+   `--bg-input`, 4,94:1 (5,23:1 en clair). Les deux listes de la ligne le partagent. */
+.mp-ligne .mp-role, .mp-ligne .mp-base { background: var(--bg-input); color: var(--text); }
+.mp-ligne .mp-base.mp-base-defaut { color: var(--text-muted); }
+.mp-base option { color: var(--text); }
+.mp-base-fixe { font-size: .85rem; }
 .mp-depuis { font-size: .85rem; color: var(--text-muted); white-space: nowrap; }
 /* « Faire sortir » au bout de SA rangée, où que la ligne se soit repliée. */
 .mp-sortir { margin-left: auto; }

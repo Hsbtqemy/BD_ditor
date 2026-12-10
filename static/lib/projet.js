@@ -199,6 +199,37 @@
       phrase: "Personne d'autre que ses responsables — et ceux qu'ils font entrer par « Qui entre »." },
   ];
 
+  /* L'ACCÈS À LA BASE D'UNE LIGNE de membre (AUTH-15, tranché par Hugo sur maquette le
+     2026-12-10) : la seconde liste de « Qui y entre », sans libellé visible. `valeur` est ce
+     que le serveur accepte pour `acces_base` — `autorisation.ACCES_BASE`, ordre compris,
+     mesuré par `tests/test_projet_ecran.py`. La première est l'absence de réglage : elle se
+     dit « par défaut », avec la position du projet entre parenthèses (`libelleAccesBase`). */
+  const ACCES_BASE = [
+    { valeur: "defaut", libelle: "par défaut" },
+    { valeur: "lecture", libelle: "lecture" },
+    { valeur: "ecriture", libelle: "écriture" },
+    { valeur: "aucun", libelle: "aucun accès" },
+  ];
+
+  /* Le mot d'une valeur d'`acces_base`. Pour la première, la position du projet entre
+     parenthèses, dans les mots des trois autres : `positionDuProjet` est `acces_membres`
+     (« ecriture », « lecture », `null` pour la base protégée) ; `undefined`, on ne la sait
+     pas, et la parenthèse se tait. Une valeur inconnue se lit telle quelle. */
+  function libelleAccesBase(valeur, positionDuProjet) {
+    const a = ACCES_BASE.find((x) => x.valeur === valeur);
+    if (!a) return String(valeur);
+    if (a !== ACCES_BASE[0] || positionDuProjet === undefined) return a.libelle;
+    const suivie = positionDuProjet === null ? ACCES_BASE[ACCES_BASE.length - 1]
+      : ACCES_BASE.find((x) => x.valeur === positionDuProjet);
+    return suivie ? `${a.libelle} (${suivie.libelle})` : a.libelle;
+  }
+
+  /* Un responsable est PROPRIÉTAIRE de la base quel que soit le réglage de sa ligne : sa
+     ligne ne le règle pas. Le dernier rôle de `ROLES`. */
+  function estResponsable(role) {
+    return role === ROLES[ROLES.length - 1];
+  }
+
   function position(valeur) {
     return POSITIONS.find((p) => p.valeur === (valeur === undefined ? null : valeur))
       || POSITIONS[POSITIONS.length - 1];
@@ -249,8 +280,9 @@
       + "autant.";
   }
 
-  return { CLE, EVENEMENT, LONGUEUR_NOM, ROLES, POSITIONS, courant, lire, retenir, choisir,
+  return { CLE, EVENEMENT, LONGUEUR_NOM, ROLES, POSITIONS, ACCES_BASE, courant, lire,
+           retenir, choisir,
            poserGardeDeDepart, verdictDeDepart, duProjet, albumsDuProjet, basculeVers,
-           pourRanger, libelleRole, position,
+           pourRanger, libelleRole, position, libelleAccesBase, estResponsable,
            phraseChangement, phraseEntree };
 });

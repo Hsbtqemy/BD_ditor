@@ -31,6 +31,7 @@ import database
 import journal
 import main
 import migration_v40
+import migration_v41
 import undo
 from config import GRILLE_DE_TRAVAIL_NOM
 
@@ -89,6 +90,7 @@ def vraie_v38(tmp_path, monkeypatch):
 
 
 def _lignes(db, t, sans=()):
+    sans = (*sans, *migration_v41.COLONNES_V41.get(t, ()))   # la v41, AUTH-15
     return sorted(json.dumps({k: v for k, v in r.items() if k not in sans}, sort_keys=True,
                              ensure_ascii=False) for r in _sql(db, f'SELECT * FROM "{t}"'))
 
