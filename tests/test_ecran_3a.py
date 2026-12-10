@@ -227,8 +227,9 @@ def test_qui_entre_dans_la_base_par_le_projet(client, prise):
         {"genre": "utilisateur", "principal": "resp", "niveau": "proprietaire",
          "exporter": True, "role": "responsable"}] + [
         {"genre": "utilisateur", "principal": m, "niveau": "ecriture",
-         "exporter": False, "role": "membre"}
-        # Tranche 3c (F2) : qui tient un accès de collection est du projet.
+         "exporter": False, "role": "membre", "acces_base": "defaut"}
+        # Tranche 3c (F2) : qui tient un accès de collection est du projet. AUTH-15 : la
+        # ligne d'un membre dit aussi son réglage propre, « defaut » quand elle suit le projet.
         for m in ("ecrivain", "lectrice", "membre", "proprio")]
     # La liste explicite, elle, ne change pas : la base n'a aucune ligne d'accès.
     assert client.get(f"/api/collections/{prise['base']}/acces", headers=RESP).json() == []
