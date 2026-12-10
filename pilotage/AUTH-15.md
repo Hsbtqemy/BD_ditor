@@ -39,6 +39,8 @@ de la ligne choisie sur maquette. Rien n'est écrit.
 
 - [ ] **La ligne de membre a la forme retenue** — attendu : dans « Qui y entre » de la fiche d'un projet, une ligne de membre porte, après la liste du rôle, une seconde liste sans libellé visible, nommée « Accès de <qui> à la base » pour le lecteur d'écran et « Accès à la base » au survol, aux valeurs « par défaut (écriture) », « lecture », « écriture », « aucun accès » ; « par défaut (…) » suit la position du projet quand on la change et se lit en encre discrète, une valeur choisie en encre normale ; la ligne d'un responsable dit « propriétaire de la base » en texte, sans liste ; l'audit axe ne relève rien sur la fiche, dans les quatre thèmes
 
+- [ ] **La note de « Qui y entre » dit qu'une ligne « Entrés ici » s'ajoute** — attendu : sous la liste des membres de la fiche d'un projet, la note porte une phrase du sens de « Une ligne « Entrés ici » de la base s'ajoute à ce réglage », aux mots de Hugo ; aucune mention sur la ligne d'un membre, même quand une ligne « Entrés ici » en écriture lui garde l'écriture
+
 - [ ] **« Qui entre » de la base dit « par défaut »** — attendu : dans la Bibliothèque, onglet « Qui entre » de la base, groupe « Par le projet », un membre qui suit le projet se lit « membre · par défaut », un membre réglé à part « membre · lecture », avec les gestes de son niveau propre, et « Régler dans le projet ↗ »
 
 - [ ] **« Inviter… » du bac à sable n'offre pas le réglage** — attendu : dans un bac à sable, « Inviter… » de la ligne rayée, la ligne d'un invité porte son login, « depuis le … » et ✕, sans liste d'accès à la base ; `PUT …/membres` d'un bac à sable qui porte un niveau de base est refusé par un 422 nommé
@@ -87,8 +89,11 @@ un nom accessible et une infobulle ; « par défaut (…) » en encre discrète,
 exceptions ressortent sans pastille ; la ligne du responsable dit « propriétaire de la base »,
 en texte. La maquette : https://claude.ai/artifact/2FZdo3DAqVbaa9qpXxYUvX (cadre « A — Deux
 listes (retenue) », et « E » pour la Bibliothèque). Pas de réglage dans « Inviter… » du bac
-à sable (Hugo, 2026-12-10). Reste ouvert : le signal d'une ligne « Entrés ici » qui
-s'additionne à la fermeture (cf. plus bas) — la maquette ne le montre pas.
+à sable (Hugo, 2026-12-10). Une ligne « Entrés ici » qui s'additionne à la fermeture (cf.
+plus bas) se dit par UNE phrase de la note sous « Qui y entre », et non par une mention sur
+la ligne du membre (Hugo, 2026-12-10) : le cas ne mord que sur une ligne « Entrés ici » en
+ÉCRITURE au nom d'un membre — une base ouverte après qu'on y eut donné l'écriture un par un,
+ou un export accordé en écriture au lieu de lecture —, trop rare pour une lecture de plus.
 
 **Deux lignes pour une personne** — Hugo, 2026-12-10 : « Si un membre rentre par le groupe
 et par son compte, c'est son compte qui prime. » La ligne la plus PRÉCISE l'emporte, dans
@@ -134,7 +139,7 @@ réalisées ? ») :
   « 404 sur une donnée » ; d'où la case de l'écran sur la saisie.
 - Une ligne « Entrés ici » à son login sur la base, posée à la main, s'additionne toujours :
   fermer la ligne de membre ne la retire pas. « Qui entre » de la base les montre côte à
-  côte ; la maquette dira s'il faut le signaler au moment de fermer.
+  côte, et la note de « Qui y entre » le dit (cf. « La forme de la ligne »).
 
 Hors du chantier : la case « exporter », qui se règle déjà ligne par ligne dans « Entrés
 ici » ; le responsable, propriétaire de la base quel que soit le réglage.
