@@ -863,8 +863,12 @@ def test_l_administrateur_voit_les_bacs_derriere_un_axe(page, jeu):
     efface = _api(jeu["base"], CAMILLE, "GET", "/api/bac-a-sable")["efface_le"]
     t = datetime.strptime(efface, "%Y-%m-%d %H:%M:%S")
     paris = t + database.decalage_de_paris(t)
+    # Le mois abrégé, son point compris, par `[^\s,]+` et non `\w+\.` : Playwright passe la
+    # regex au moteur du NAVIGATEUR, où `\w` ne connaît pas « é » (« déc. », « févr. »), et
+    # « mai », « juin », « août » s'abrègent sans point — ce test tombait ces mois-là (vu le
+    # 2026-12-10, en décembre).
     expect(compte).to_have_text(re.compile(
-        rf"^3 bacs à sable · tous s'effacent lun\. {paris.day} \w+\., {paris.hour} h$"))
+        rf"^3 bacs à sable · tous s'effacent lun\. {paris.day} [^\s,]+, {paris.hour} h$"))
     expect(page.locator("#pj-creer-ouvrir")).to_be_hidden()
     lignes = page.locator("#pj-objets .pj-objet")
     expect(lignes).to_have_count(3)
