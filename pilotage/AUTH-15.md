@@ -74,6 +74,12 @@ login, rien n'est dit : on propose la plus généreuse, la règle d'aujourd'hui.
 règle NEUVE dans `autorisation.py`, où tout se cumule ; elle ne vaut que pour le niveau de la
 base, le rôle restant cumulé (confirmé par Hugo le 2026-12-10).
 
+**Deux niveaux suffisent** — Hugo, 2026-12-10 : « lecture et écriture suffisent ». Pas de
+choix geste par geste (annoter sans organiser les albums, etc.) : « Qui entre » détaille
+chaque niveau en gestes, mais les gestes d'un niveau s'accordent ensemble (AUTH-10), et
+aucun niveau plus fin n'a jamais existé. L'export se règle déjà personne par personne dans
+« Entrés ici » de la base ; la propriété de la base est le rôle de responsable.
+
 **Ce que la fermeture fait au travail déjà fait** — vérifié dans le code le 2026-12-10, à la
 question de Hugo (« ça ne risque pas de produire une erreur concernant les annotations
 réalisées ? ») :
