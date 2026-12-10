@@ -5,13 +5,13 @@ statut: interrompu
 
 # AUTH-15 — fermer l'écriture d'un membre sur la base, sans toucher aux autres
 
-**Arrêté sur** — 2026-12-10, `780fc02` : **la ligne de membre règle son accès à la base**,
+**Arrêté sur** — 2026-12-10, `5ba5e27` : **la ligne de membre règle son accès à la base**,
 serveur (v41) et écran, tests verts. Restent la passe de Hugo sur la recette et la case
 d'une page ouverte avant la fermeture, que rien n'a encore jouée.
 
 **Point de départ** — 2026-12-09 : la demande de Hugo et la règle lue dans le code ; le
 2026-12-10, le cas des deux lignes tranché, l'effet sur le travail fait vérifié et la forme
-de la ligne choisie sur maquette ; le même jour, `0f8a5a1` puis `2f25052` et `780fc02`.
+de la ligne choisie sur maquette ; le même jour, `0f8a5a1` puis `2f25052`, `780fc02` et `5ba5e27` — la suite par défaut entière jouée sur `6be3fe0`, son seul rouge réparé par `5ba5e27`.
 
 ## Reste
 
