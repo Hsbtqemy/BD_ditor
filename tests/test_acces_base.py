@@ -209,17 +209,28 @@ def test_fermer_n_efface_ni_ne_change_rien_de_ce_qui_est_pose(client, projet, db
                     json={"region_id": projet["region"], "grille_id": gid, "version": version,
                           "nouvelle_entree": {"libelle": "ton : ironie"}})
     assert r.status_code == 201, r.text
+    releve_id = r.json()["id"]
     assert _annoter(client, projet, MARC, "à revoir").status_code == 200
+    r = client.post(f"/api/releves/{releve_id}/doutes", headers=MARC,
+                    json={"texte": "ironie, ou sarcasme ?"})
+    assert r.status_code == 201, r.text
+    r = client.put(f"/api/regions/{projet['region']}/passes/{gid}", headers=MARC, json={})
+    assert r.status_code == 200, r.text
 
-    def releves(qui):
+    def lu(qui):
         rendu = client.get(f"/api/planches/{projet['planche']}/releves", headers=qui)
         assert rendu.status_code == 200, rendu.text
-        return rendu.json()["releves"]
-    avant = releves(ADMIN)
+        return rendu.json()
+
+    def releves(qui):
+        return lu(qui)["releves"]
+    avant, passes = releves(ADMIN), lu(ADMIN)["passes"]
     assert len(avant) == 1 and avant[0]["auteur"] == "marc"
+    assert avant[0]["doute"] is not None and passes
 
     assert _regler(client, projet["id"], "marc", "lecture").status_code == 200
-    assert releves(ADMIN) == avant
+    assert releves(ADMIN) == avant and lu(ADMIN)["passes"] == passes
+    assert lu(MARC)["passes"] == passes
     # Marc lit les mêmes relevés — même auteur, même état, mêmes causes —, et la page le
     # sait : il ne peut plus les modifier.
     sans = [{k: v for k, v in r.items() if k != "modifiable"} for r in releves(MARC)]

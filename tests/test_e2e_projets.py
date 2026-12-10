@@ -2503,15 +2503,22 @@ _AXE_RUN = """async () => {
 @pytest.mark.skipif(not _AXE.exists(), reason="axe-core absent (cf. tests/js/vendor/README.md)")
 @pytest.mark.parametrize("live_server", [True], indirect=True)   # proxy déclaré
 @pytest.mark.parametrize("theme", ["dark", "light"])
-def test_a11y_le_selecteur_et_le_bloc_peuple(page, seminaire, theme):
+@pytest.mark.parametrize("contraste", ["normal", "high"])
+def test_a11y_le_selecteur_et_le_bloc_peuple(page, seminaire, theme, contraste):
     """axe sur ce que `test_e2e_a11y` ne rend pas : la bande avec son SÉLECTEUR (il n'existe
     qu'à deux projets), et le bloc des projets avec une fiche peuplée, un refus affiché et la
-    saisie libre ouverte. Aucune violation sérieuse ou critique, dans les deux thèmes."""
+    saisie libre ouverte. Aucune violation sérieuse ou critique, dans les quatre thèmes —
+    le contraste élevé depuis AUTH-15, dont la liste « par défaut (…) » se dit en encre
+    discrète : une ligne réglée à part et une ligne par défaut, côte à côte."""
     d = seminaire
     _membre(d["base"], d["projet"], "proprio", "responsable")
     _membre(d["base"], d["projet"], "ancien-cours", genre="groupe")
+    _api(d["base"], "PUT", f"/api/projets/{d['projet']}/membres",
+         {"genre": "utilisateur", "principal": "lectrice", "role": "membre",
+          "acces_base": "lecture"})
     _projet(d["base"], "Sans tête")                            # une ligne en alerte dans la liste
-    page.add_init_script(f"localStorage.setItem('bd-theme','{theme}')")
+    page.add_init_script(f"localStorage.setItem('bd-theme','{theme}');"
+                         f"localStorage.setItem('bd-contrast','{contraste}')")
     partie = _ouvrir_la_fiche(page, d)
     expect(page.locator("#pj-objets .pj-alerte")).to_have_text("⚠ sans responsable")
     page.locator("#projet-choix").wait_for(timeout=5000)
@@ -2521,13 +2528,15 @@ def test_a11y_le_selecteur_et_le_bloc_peuple(page, seminaire, theme):
     partie.locator(".mp-msg.erreur").wait_for(timeout=3000)
     page.evaluate(_AXE.read_text(encoding="utf-8"))
     violations = page.evaluate(_AXE_RUN)
-    assert not violations, f"/administration, bloc des projets [{theme}] :\n" + "\n".join(violations)
+    assert not violations, (f"/administration, bloc des projets [{theme}, {contraste}] :\n"
+                            + "\n".join(violations))
 
     page.goto(d["base"] + "/corpus", wait_until="networkidle")
     page.locator("#collections-projet").wait_for(timeout=5000)
     page.evaluate(_AXE.read_text(encoding="utf-8"))
     violations = page.evaluate(_AXE_RUN)
-    assert not violations, f"/corpus, deux projets [{theme}] :\n" + "\n".join(violations)
+    assert not violations, (f"/corpus, deux projets [{theme}, {contraste}] :\n"
+                            + "\n".join(violations))
 
 
 @pytest.mark.skipif(not _AXE.exists(), reason="axe-core absent (cf. tests/js/vendor/README.md)")
