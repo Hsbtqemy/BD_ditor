@@ -5,7 +5,8 @@ statut: à venir
 
 # AUTH-15 — fermer l'écriture d'un membre sur la base, sans toucher aux autres
 
-**Point de départ** — 2026-12-09 : la demande de Hugo et la règle lue dans le code. Rien
+**Point de départ** — 2026-12-09 : la demande de Hugo et la règle lue dans le code ; le
+2026-12-10, le cas des deux lignes tranché et l'effet sur le travail fait vérifié. Rien
 n'est écrit. La forme se tranche sur une maquette interactive avant toute ligne de code.
 
 ## Reste
@@ -13,13 +14,16 @@ n'est écrit. La forme se tranche sur une maquette interactive avant toute ligne
 ### Décisions de Hugo
 
 - [ ] **La règle est choisie** — attendu : l'option retenue écrite dans le Contexte. (a) proposée : un niveau d'accès à la base PAR LIGNE de membre du projet (`projet_acces`), « comme le projet », « lecture » ou « écriture », qui remplace pour ce membre la position du projet ; (b) écartée en proposition : une ligne explicite de la base qui l'emporte sur l'accès dérivé, ce qui donnerait aux lignes de la base un autre sens qu'à celles de toute autre collection
-- [ ] **Le cas d'une personne membre par deux lignes est tranché** — attendu : écrit dans le Contexte, pour un étudiant membre par son login ET par le groupe `etudiants`, quand la ligne du groupe passe en lecture : (1) la ligne la plus généreuse l'emporte (la règle des accès aujourd'hui), donc il écrit encore ; ou (2) la ligne la plus restrictive l'emporte
+- [x] **Le cas d'une personne membre par deux lignes est tranché** — attendu : écrit dans le Contexte, pour un étudiant membre par son login ET par le groupe `etudiants`, quand la ligne du groupe passe en lecture : (1) la ligne la plus généreuse l'emporte (la règle des accès aujourd'hui), donc il écrit encore ; ou (2) la ligne la plus restrictive l'emporte. Tranché par Hugo le 2026-12-10, ni l'un ni l'autre : **la ligne de son COMPTE prime** (cf. Contexte)
+- [ ] **Le rôle reste cumulé, seul le niveau de la base suit le compte** — attendu : Hugo confirme qu'un compte `membre` par son login et `responsable` par un groupe reste responsable (la règle d'aujourd'hui), la primauté du compte ne valant que pour le niveau de la base
 - [ ] **La maquette de la ligne de membre est tranchée** — attendu : une maquette interactive de « Qui y entre » dans la fiche d'un projet de l'Administration, et de « Qui entre » de la base (groupe « Par le projet »), sur laquelle Hugo a choisi la forme du réglage et ses mots
 
 ### Le serveur
 
 - [ ] **Fermer l'écriture d'un membre lui laisse la lecture de la base, et rien d'autre ne change** — attendu : base ouverte, deux membres A et B ; la ligne de A réglée à « lecture » ; A reçoit 404 en écriture sur un album de la base et le lit, B écrit encore ; remise à « comme le projet », A écrit de nouveau. Joué sous les deux identités, sur la route d'écriture d'une région
 - [ ] **Le réglage d'une ligne de GROUPE vaut pour tous ses membres** — attendu : le groupe `etudiants` membre du projet, sa ligne à « lecture » ; un compte qui porte ce groupe dans `Remote-Groups` lit la base sans y écrire ; un compte hors du groupe n'est pas touché
+- [ ] **La ligne du compte prime sur celle d'un groupe, dans les deux sens** — attendu : un compte membre par son login (« comme le projet ») et par le groupe `etudiants` (« lecture ») écrit dans une base ouverte ; sa ligne à « lecture » et celle du groupe à « écriture », il n'y écrit pas ; sans ligne à son login, la plus généreuse de ses groupes l'emporte
+- [ ] **Fermer l'écriture n'efface ni ne change rien de ce qui est posé** — attendu : un compte qui a posé relevés, doute, passe, note et étiquette provisoire du Mode libre sur un album de la base ; sa ligne à « lecture » ; `GET /api/planches/{id}/releves` rend les mêmes relevés, avec le même auteur, le même état et les mêmes causes ; sa ligne rouverte, il retouche son relevé sans 409
 - [ ] **Le réglage se lit et se règle là où l'on règle le projet** — attendu : `GET /api/projets/{id}/membres` rend le niveau de chaque ligne à qui gère le projet, `PUT …/membres` le pose, journalisé comme un accès (`lien` sous `projet_acces`), non annulable ; 403 nommé à qui ne gère pas le projet
 - [ ] **La migration v41 pose la colonne sans rien ouvrir ni fermer** — attendu : chargée depuis la vraie base v40 (`tools/fabriquer_base_de_version.py`, le dernier état v40 de `main`), chaque ligne existante vaut « comme le projet », et la portée de chaque compte de la base est la même avant et après
 - [ ] **« Qui entre » de la base dit le niveau propre à un membre** — attendu : `autorisation.acces_derives` rend pour A une ligne `lecture` « par le projet », et `GET /api/collections/{id}/acces-du-projet` la rend telle
@@ -27,6 +31,8 @@ n'est écrit. La forme se tranche sur une maquette interactive avant toute ligne
 ### L'écran
 
 - [ ] **Hugo ferme puis rouvre l'écriture d'un compte de test sur la recette** — attendu : dans l'Administration, fiche du projet, « Qui y entre », la ligne d'un compte membre passée à « lecture » ; ce compte, dans une autre fenêtre, ouvre une planche de la base dans la page Annotation et la voit éteinte comme une grille qu'on ne fait que lire ; la ligne remise à « comme le projet » et la page actualisée, il pose un relevé
+
+- [ ] **Une page ouverte avant la fermeture ne perd pas la saisie** — attendu : la page Annotation du compte ouverte sur une planche de la base, sa ligne passée à « lecture » dans l'autre fenêtre ; il écrit une note et quitte le champ : rien n'est écrit, un message le dit, la note reste dans le champ ; la page rechargée, la planche se lit éteinte
 
 ## Contexte
 
@@ -57,6 +63,40 @@ et ses groupes), `projet_acces` (une colonne, migration v41) et le module montab
 `static/lib/membres-projet.js`, qui a deux hôtes : la fiche du projet et le dialogue
 « Inviter… » du bac à sable (mode `bacASable`), où le réglage n'est probablement pas à
 offrir — à confirmer avec la maquette.
+
+**Deux lignes pour une personne** — Hugo, 2026-12-10 : « Si un membre rentre par le groupe
+et par son compte, c'est son compte qui prime. » La ligne la plus PRÉCISE l'emporte, dans
+les deux sens : ouvrir son compte rend l'écriture à un étudiant dont le groupe est fermé, et
+le fermer la lui retire quand son groupe écrit. Entre plusieurs groupes, sans ligne à son
+login, rien n'est dit : on propose la plus généreuse, la règle d'aujourd'hui. C'est une
+règle NEUVE dans `autorisation.py`, où tout se cumule ; elle ne vaut que pour le niveau de la
+base, le rôle restant cumulé (case à confirmer ci-dessus).
+
+**Ce que la fermeture fait au travail déjà fait** — vérifié dans le code le 2026-12-10, à la
+question de Hugo (« ça ne risque pas de produire une erreur concernant les annotations
+réalisées ? ») :
+
+- Rien n'est effacé ni marqué. Un relevé ne porte aucun droit : il vit sur une région, et son
+  état (« à revoir », « à compléter ») se dérive du texte et de la grille, jamais de son
+  auteur. Relevés, doutes, passes signées, notes et le journal restent tels quels, avec leur
+  auteur ; les autres continuent de les retoucher.
+- Ce que le compte ne fait plus : écrire, répondre à un doute, marquer « terminée », et,
+  s'il n'écrit dans aucun autre album du projet, renommer une étiquette provisoire du Mode
+  libre (`autorisation.ecrit_dans_le_projet`, le fait `annotateur`). Rouvert, il retrouve
+  tout.
+- **Ctrl+Z pendant la fermeture PASSE l'acte, définitivement** (`routes/annulation.py`,
+  `undo.annuler`, la doctrine d'AUTH-14) : si le compte écrit encore ailleurs — une autre
+  collection, son bac à sable —, le Ctrl+Z qui vise un geste fait sur la base répond « n'est
+  plus à votre portée » et sort ce geste de la pile ; rouvert, il ne pourra plus l'annuler.
+  S'il n'écrit nulle part, Ctrl+Z est refusé (403) et rien ne sort de la pile. Effet mineur
+  (un geste par appui), laissé à la doctrine d'AUTH-14 sauf avis contraire de Hugo.
+- Une page déjà ouverte garde ses contrôles jusqu'au rechargement : la page Annotation lit
+  `ecrivable` à l'ouverture (`static/annotation.js`, `ecrivable()`). Le geste suivant est
+  refusé par le serveur, en 404 « introuvable » sur une planche qu'on voit encore : la règle
+  « 404 sur une donnée » ; d'où la case de l'écran sur la saisie.
+- Une ligne « Entrés ici » à son login sur la base, posée à la main, s'additionne toujours :
+  fermer la ligne de membre ne la retire pas. « Qui entre » de la base les montre côte à
+  côte ; la maquette dira s'il faut le signaler au moment de fermer.
 
 Hors du chantier : la case « exporter », qui se règle déjà ligne par ligne dans « Entrés
 ici » ; le responsable, propriétaire de la base quel que soit le réglage.
