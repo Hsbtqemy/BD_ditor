@@ -13,7 +13,7 @@ n'est écrit. La forme se tranche sur une maquette interactive avant toute ligne
 
 ### Décisions de Hugo
 
-- [ ] **La règle est choisie** — attendu : l'option retenue écrite dans le Contexte. (a) proposée : un niveau d'accès à la base PAR LIGNE de membre du projet (`projet_acces`), « comme le projet », « lecture » ou « écriture », qui remplace pour ce membre la position du projet ; (b) écartée en proposition : une ligne explicite de la base qui l'emporte sur l'accès dérivé, ce qui donnerait aux lignes de la base un autre sens qu'à celles de toute autre collection
+- [x] **La règle est choisie** — attendu : l'option retenue écrite dans le Contexte. (a) proposée : un niveau d'accès à la base PAR LIGNE de membre du projet (`projet_acces`), « comme le projet », « lecture » ou « écriture », qui remplace pour ce membre la position du projet ; (b) écartée en proposition : une ligne explicite de la base qui l'emporte sur l'accès dérivé, ce qui donnerait aux lignes de la base un autre sens qu'à celles de toute autre collection. Tranché par Hugo le 2026-12-10 : **(a)**, avec « aucun accès » en plus
 - [x] **Le cas d'une personne membre par deux lignes est tranché** — attendu : écrit dans le Contexte, pour un étudiant membre par son login ET par le groupe `etudiants`, quand la ligne du groupe passe en lecture : (1) la ligne la plus généreuse l'emporte (la règle des accès aujourd'hui), donc il écrit encore ; ou (2) la ligne la plus restrictive l'emporte. Tranché par Hugo le 2026-12-10, ni l'un ni l'autre : **la ligne de son COMPTE prime** (cf. Contexte)
 - [x] **Le rôle reste cumulé, seul le niveau de la base suit le compte** — attendu : Hugo confirme qu'un compte `membre` par son login et `responsable` par un groupe reste responsable (la règle d'aujourd'hui), la primauté du compte ne valant que pour le niveau de la base. Confirmé par Hugo le 2026-12-10
 - [ ] **La maquette de la ligne de membre est tranchée** — attendu : une maquette interactive de « Qui y entre » dans la fiche d'un projet de l'Administration, et de « Qui entre » de la base (groupe « Par le projet »), sur laquelle Hugo a choisi la forme du réglage et ses mots
@@ -60,7 +60,7 @@ plus haut gagne). Sur une base ouverte, une ligne « lecture » posée à la mai
 étudiant ne lui retire pas l'écriture. Le seul détour est de passer la base en lecture et de
 redonner l'écriture à tous les autres, un par un : l'inverse du geste voulu.
 
-La proposition (a) loge l'exception là d'où vient l'accès : la ligne de membre du projet.
+**La règle (a) est retenue** (Hugo, 2026-12-10). Elle loge l'exception là d'où vient l'accès : la ligne de membre du projet.
 Elle garde à « Qui entre » une seule règle sur toutes les collections, et un groupe membre
 (une promotion) se ferme d'un geste. Elle touche `autorisation.py` (`bases_des_projets` doit
 lire, pour chaque projet, le niveau des lignes par lesquelles le compte en est : son login
