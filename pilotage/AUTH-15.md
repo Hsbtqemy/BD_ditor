@@ -20,9 +20,12 @@ n'est écrit. La forme se tranche sur une maquette interactive avant toute ligne
 
 - [ ] **Le cran « écriture » ne promet plus « gérer le vocabulaire »** — attendu : le libellé de l'acte `vocabulaire` d'`autorisation.ACTES` réécrit ou retiré, sur les mots de Hugo ; vu le 2026-12-10 : le vocabulaire d'hier est parti avec la v39 (ANN-7), une grille se gère par qui gère le projet, et un écrivain ne fait que créer et renommer des étiquettes provisoires du Mode libre — « Qui entre » promet encore l'ancien geste à tout écrivain
 
+- [x] **La ligne de membre offre aussi « aucun accès »** — attendu : la valeur écrite dans le Contexte avec sa raison. Tranché par Hugo le 2026-12-10 : « comme le projet », « lecture », « écriture » et « aucun accès », pour mettre un compte en pause dans un projet sans le retirer ; la désactivation dans toute l'instance reste une idée gardée, dans `AUTH-7`
+
 ### Le serveur
 
 - [ ] **Fermer l'écriture d'un membre lui laisse la lecture de la base, et rien d'autre ne change** — attendu : base ouverte, deux membres A et B ; la ligne de A réglée à « lecture » ; A reçoit 404 en écriture sur un album de la base et le lit, B écrit encore ; remise à « comme le projet », A écrit de nouveau. Joué sous les deux identités, sur la route d'écriture d'une région
+- [ ] **« Aucun accès » ferme la base sans sortir du projet** — attendu : la ligne de A à « aucun accès » sur une base ouverte ; A reçoit 404 en lecture sur un album de la base, figure toujours dans `GET /api/projets/{id}/membres` à son rôle, nomme encore le projet dans `GET /api/projets` ; une autre collection du projet où A entre par une ligne à son nom lui reste ouverte ; remise à « comme le projet », A lit et écrit de nouveau
 - [ ] **Le réglage d'une ligne de GROUPE vaut pour tous ses membres** — attendu : le groupe `etudiants` membre du projet, sa ligne à « lecture » ; un compte qui porte ce groupe dans `Remote-Groups` lit la base sans y écrire ; un compte hors du groupe n'est pas touché
 - [ ] **La ligne du compte prime sur celle d'un groupe, dans les deux sens** — attendu : un compte membre par son login (« comme le projet ») et par le groupe `etudiants` (« lecture ») écrit dans une base ouverte ; sa ligne à « lecture » et celle du groupe à « écriture », il n'y écrit pas ; sans ligne à son login, la plus généreuse de ses groupes l'emporte
 - [ ] **Fermer l'écriture n'efface ni ne change rien de ce qui est posé** — attendu : un compte qui a posé relevés, doute, passe, note et étiquette provisoire du Mode libre sur un album de la base ; sa ligne à « lecture » ; `GET /api/planches/{id}/releves` rend les mêmes relevés, avec le même auteur, le même état et les mêmes causes ; sa ligne rouverte, il retouche son relevé sans 409
@@ -79,6 +82,12 @@ choix geste par geste (annoter sans organiser les albums, etc.) : « Qui entre �
 chaque niveau en gestes, mais les gestes d'un niveau s'accordent ensemble (AUTH-10), et
 aucun niveau plus fin n'a jamais existé. L'export se règle déjà personne par personne dans
 « Entrés ici » de la base ; la propriété de la base est le rôle de responsable.
+
+**« Aucun accès », et la désactivation qu'on garde** — Hugo, 2026-12-10 : mettre un compte
+en pause dans UN projet se fait par sa ligne de membre, à « aucun accès » ; il reste membre,
+ses lignes restent, son travail aussi. Désactiver un compte dans TOUTE l'instance n'est pas
+de ce chantier : l'idée est gardée, et elle est déjà conçue dans `AUTH-7` (le groupe
+`archives` et une règle `deny` du portail), où le renvoi est posé.
 
 **Ce que la fermeture fait au travail déjà fait** — vérifié dans le code le 2026-12-10, à la
 question de Hugo (« ça ne risque pas de produire une erreur concernant les annotations

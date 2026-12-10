@@ -733,6 +733,16 @@ commandes ont changé, et le test les rejoue.
 
 ## Contexte
 
+**La désactivation, redemandée le 2026-12-10** (pendant le cadrage d'`AUTH-15`). Hugo veut
+pouvoir désactiver un compte sans le retirer, et garde l'idée pour plus tard, « certainement
+aussi quand on tentera de se faire une vraie interface de gestion des comptes si l'outil
+prend une envergure bien plus grande ». Pour l'instant, la pause se fait projet par projet
+(`AUTH-15`, « aucun accès » sur la ligne de membre). Le chemin de cette fiche tient
+toujours : le groupe `archives` et la règle `deny` (§ Supprimer et désactiver ne sont pas
+symétriques), dont la case « Une règle `deny` en tête d'`access_control` refuse bien
+l'accès » reste à éprouver. Ce qui la rouvrira : la délégation large qui rouvre l'option (B)
+d'`AUTH-12`, ou la première personne qu'il faudra écarter sans la supprimer.
+
 Distinct d'`AUTH-6`, qui porte le MODÈLE — combien de comptes, quels groupes, quels droits.
 Celui-ci porte l'OUTILLAGE de ce modèle une fois arrêté. Les deux se lisent ensemble : il
 serait absurde de choisir un annuaire avant de savoir quels groupes on veut, et tout aussi

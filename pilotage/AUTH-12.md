@@ -844,6 +844,11 @@ cette fiche n'a été réservée qu'à elle-même.
 
 ## Contexte
 
+**Renvoi vers `AUTH-7`, posé le 2026-12-10.** Le jour où l'option (B) de la décision 1 se
+rouvrira — une vraie interface de gestion des comptes —, la DÉSACTIVATION d'un compte en
+fait partie : Hugo la garde pour ce moment-là, et son chemin (le groupe `archives`, une
+règle `deny`) est écrit dans `AUTH-7`.
+
 **Le chiffre qui décide n'est pas le total.** Jusqu'à 300 comptes en cinq ans, par pics de
 trente, dont dix nommés au plus (`AUTH-6`, `AUTH-7`) : la douleur est la semaine de la
 rentrée, et c'est elle que la décision 5 regarde.
