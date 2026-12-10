@@ -15,7 +15,7 @@ n'est écrit. La forme se tranche sur une maquette interactive avant toute ligne
 
 - [ ] **La règle est choisie** — attendu : l'option retenue écrite dans le Contexte. (a) proposée : un niveau d'accès à la base PAR LIGNE de membre du projet (`projet_acces`), « comme le projet », « lecture » ou « écriture », qui remplace pour ce membre la position du projet ; (b) écartée en proposition : une ligne explicite de la base qui l'emporte sur l'accès dérivé, ce qui donnerait aux lignes de la base un autre sens qu'à celles de toute autre collection
 - [x] **Le cas d'une personne membre par deux lignes est tranché** — attendu : écrit dans le Contexte, pour un étudiant membre par son login ET par le groupe `etudiants`, quand la ligne du groupe passe en lecture : (1) la ligne la plus généreuse l'emporte (la règle des accès aujourd'hui), donc il écrit encore ; ou (2) la ligne la plus restrictive l'emporte. Tranché par Hugo le 2026-12-10, ni l'un ni l'autre : **la ligne de son COMPTE prime** (cf. Contexte)
-- [ ] **Le rôle reste cumulé, seul le niveau de la base suit le compte** — attendu : Hugo confirme qu'un compte `membre` par son login et `responsable` par un groupe reste responsable (la règle d'aujourd'hui), la primauté du compte ne valant que pour le niveau de la base
+- [x] **Le rôle reste cumulé, seul le niveau de la base suit le compte** — attendu : Hugo confirme qu'un compte `membre` par son login et `responsable` par un groupe reste responsable (la règle d'aujourd'hui), la primauté du compte ne valant que pour le niveau de la base. Confirmé par Hugo le 2026-12-10
 - [ ] **La maquette de la ligne de membre est tranchée** — attendu : une maquette interactive de « Qui y entre » dans la fiche d'un projet de l'Administration, et de « Qui entre » de la base (groupe « Par le projet »), sur laquelle Hugo a choisi la forme du réglage et ses mots
 
 ### Le serveur
@@ -70,7 +70,7 @@ les deux sens : ouvrir son compte rend l'écriture à un étudiant dont le group
 le fermer la lui retire quand son groupe écrit. Entre plusieurs groupes, sans ligne à son
 login, rien n'est dit : on propose la plus généreuse, la règle d'aujourd'hui. C'est une
 règle NEUVE dans `autorisation.py`, où tout se cumule ; elle ne vaut que pour le niveau de la
-base, le rôle restant cumulé (case à confirmer ci-dessus).
+base, le rôle restant cumulé (confirmé par Hugo le 2026-12-10).
 
 **Ce que la fermeture fait au travail déjà fait** — vérifié dans le code le 2026-12-10, à la
 question de Hugo (« ça ne risque pas de produire une erreur concernant les annotations
